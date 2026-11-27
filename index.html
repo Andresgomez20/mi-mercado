@@ -173,7 +173,7 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
 
     <section class="view stack" id="view-recipes" hidden aria-labelledby="t-rec">
       <h1 id="t-rec">Recetas</h1>
-      <p class="note">Desmarca las que no quieres ver en el menú.</p>
+      <p class="note">Activa o desactiva cada tipo de receta, y dentro de cada tipo desmarca las que no quieres ver en el menú.</p>
       <div id="recipeList" class="stack"></div>
     </section>
 
@@ -268,6 +268,25 @@ const INGREDIENTS = [
   {id:"ahuyama", n:"Ahuyama", unit:"und", match:/^ahuyama/i},
   {id:"mazorca", n:"Mazorca", unit:"und", match:/^mazorca/i},
   {id:"arepachoclo", n:"Arepa de chócolo", unit:"g", match:/^arepa de ch[oó]colo/i},
+  {id:"yogur", n:"Yogur griego natural", unit:"g", match:/^yogurt griego natural/i},
+  {id:"mozzarella", n:"Queso mozzarella", unit:"g", match:/^queso mozzarella (tajado|bloque)|^queso latti mozzarella x 300/i},
+  {id:"tocineta", n:"Tocineta", unit:"g", match:/^tocineta (ahumada|sandwich)/i, kind:"cerdo"},
+  {id:"tortilla", n:"Tortillas de harina", unit:"g", match:/^tortilla (fajita|burrito)/i},
+  {id:"panhamburguesa", n:"Pan de hamburguesa", unit:"g", match:/^pan hamburguesa horneaditos 4/i},
+  {id:"granola", n:"Granola", unit:"g", match:/^granola (frutos rojos|coco)/i},
+  {id:"galletasal", n:"Galletas saladas (tipo saltina)", unit:"g", match:/^galletas? salt[ií]n|^galletas salt[ií]simas (\d|mega)/i},
+  {id:"galletadulce", n:"Galletas dulces", unit:"g", match:/^galleta oreo|^galleta muuu|^galletas dulces postre/i},
+  {id:"miel", n:"Miel de abejas", unit:"g", match:/^miel de abejas/i},
+  {id:"mermelada", n:"Mermelada", unit:"g", match:/^mermelada/i},
+  {id:"cremamani", n:"Crema de maní", unit:"g", match:/^crema de man[ií]/i},
+  {id:"nucita", n:"Crema de chocolate para untar", unit:"g", match:/^crema chocolate nucita|^crema untable con chocolate/i},
+  {id:"arequipe", n:"Arequipe", unit:"g", match:/^arequipe/i},
+  {id:"pancake", n:"Mezcla para pancakes", unit:"g", match:/^premezcla para pancakes|^mezcla de avena para pancakes/i},
+  {id:"hojuela", n:"Hojuelas de maíz", unit:"g", match:/^hojuela de ma[ií]z natural/i},
+  {id:"maiz", n:"Maíz tierno", unit:"g", match:/^ma[ií]z tierno/i},
+  {id:"fresa", n:"Fresas", unit:"g", match:/^fresa \d/i},
+  {id:"espinaca", n:"Espinaca", unit:"g", match:/^espinaca/i},
+  {id:"canela", n:"Canela molida", unit:"g", match:/^canela molida/i, basic:true},
   {id:"pasta", n:"Spaghetti", unit:"g", match:/^spa(g|gh)u?etti|^spaguetti/i},
   {id:"avena", n:"Avena en hojuelas", unit:"g", match:/^avena en hojuelas/i},
   {id:"cafe", n:"Café molido", unit:"g", match:/^caf[eé] (tost|excelso)|^cafe sello rojo/i},
@@ -405,23 +424,90 @@ const RECIPES = [
    p:"Asa la arepa de chócolo con un poco de mantequilla y sírvela con quesito. Café con leche."},
   {id:"panchocolate", n:"Pan con mantequilla, quesito y chocolate", t:"D", i:[["pan",70],["margarina",8],["queso",30],["chocolate",20],["leche",200]],
    p:"Pan tajado tostado con mantequilla, quesito y chocolate en leche."},
+  // ---------- Tipo Tasty: desayunos ----------
+  {id:"tostadaaguacate", g:"tasty", n:"Tostadas de aguacate con huevo", t:"D", f:true, i:[["pan",70],["aguacate",.5],["huevo",1],["limon",5],["sal",1],["aceite",3]],
+   p:"Tuesta el pan. Aplasta el aguacate con limón y sal, úntalo y pon encima un huevo frito o pochado. Un poquito de pimienta si tienes."},
+  {id:"tostadatocineta", g:"tasty", n:"Tostada de aguacate, tocineta y tomate", t:"D", f:true, i:[["pan",70],["aguacate",.5],["tocineta",25],["tomate",30],["limon",5],["sal",1]],
+   p:"Dora la tocineta hasta que esté crocante. Tuesta el pan, úntale aguacate aplastado con limón y sal, y pon tomate en rodajas y la tocineta."},
+  {id:"sandwichomelette", g:"tasty", n:"Sándwich-omelette de jamón y queso", t:"DC", i:[["pan",60],["huevo",2],["mozzarella",30],["jamon",20],["margarina",5],["sal",1]],
+   p:"Bate los huevos y viértelos en un sartén con mantequilla. Pon encima dos tajadas de pan, voltea todo junto, agrega jamón y queso, dobla los bordes del huevo y cierra el sándwich. Dora por ambos lados."},
+  {id:"huevocanasta", g:"tasty", n:"Huevo en canasta de pan con queso", t:"D", i:[["pan",60],["huevo",1],["mozzarella",20],["margarina",5],["sal",1]],
+   p:"Haz un hueco en el centro de la tajada de pan con un vaso. Dórala en mantequilla, rompe el huevo en el hueco, tapa 2 min y termina con queso."},
+  {id:"tostadasfrancesas", g:"tasty", n:"Tostadas francesas con banano y miel", t:"D", i:[["pan",80],["huevo",1],["leche",50],["canela",1],["miel",15],["banano",1],["margarina",5]],
+   p:"Bate huevo, leche y canela. Pasa el pan por la mezcla y dóralo en mantequilla por ambos lados. Sirve con banano en rodajas y miel."},
+  {id:"pancakes", g:"tasty", n:"Pancakes con fresas y miel", t:"D", f:true, i:[["pancake",60],["huevo",.5],["leche",80],["fresa",50],["miel",15],["margarina",5]],
+   p:"Mezcla la premezcla con leche y huevo hasta que no tenga grumos. Cocina porciones en sartén caliente con poca mantequilla, volteando cuando salgan burbujas. Con fresas y miel."},
+  {id:"bowlyogur", g:"tasty", n:"Bowl de yogur griego con granola y fruta", t:"D", f:true, i:[["yogur",150],["granola",40],["fresa",40],["banano",.5],["miel",10]],
+   p:"Pon el yogur en un tazón, encima la granola, las fresas y el banano en rodajas, y un hilo de miel."},
+  {id:"overnightoats", g:"tasty", n:"Avena de la noche anterior con banano y maní", t:"D", i:[["avena",40],["leche",150],["yogur",50],["banano",1],["cremamani",15],["miel",5]],
+   p:"La noche anterior mezcla en un frasco avena, leche, yogur y miel; tapa y deja en la nevera. En la mañana agrega banano picado y crema de maní."},
+  {id:"burritodesayuno", g:"tasty", n:"Wrap de huevo, aguacate y queso", t:"DC", i:[["tortilla",60],["huevo",2],["aguacate",.25],["mozzarella",25],["tomate",30],["aceite",3],["sal",1]],
+   p:"Haz huevos revueltos. Calienta la tortilla, rellena con el huevo, aguacate, tomate y queso, enrolla y dórala un minuto en el sartén para que selle."},
+  {id:"aguacaterelleno", g:"tasty", n:"Aguacate relleno de huevo al horno", t:"D", f:true, i:[["aguacate",.5],["huevo",1],["mozzarella",15],["pan",30],["sal",1]],
+   p:"Parte el aguacate, saca un poco de pulpa para agrandar el hueco y rompe un huevo dentro. Queso encima y horno (o freidora de aire) a 180 °C unos 12 min. Con pan tostado."},
+  {id:"omeletteespinaca", g:"tasty", n:"Omelette de espinaca y queso", t:"DC", f:true, i:[["huevo",2],["espinaca",30],["mozzarella",25],["tomate",20],["pan",40],["aceite",3],["sal",1]],
+   p:"Saltea la espinaca un minuto, agrega los huevos batidos, deja cuajar a fuego bajo, pon el queso y dobla. Con pan tostado."},
+  {id:"smoothiemani", g:"tasty", n:"Batido de banano, avena y crema de maní", t:"D", i:[["banano",1],["avena",25],["leche",250],["cremamani",15],["miel",5]],
+   p:"Licúa banano, avena, leche, crema de maní y miel hasta que quede cremoso. Con hielo si te gusta frío."},
+  // ---------- Tipo Tasty: almuerzos y comidas ----------
+  {id:"quesadillas", g:"tasty", n:"Quesadillas de pollo y queso", t:"AC", i:[["tortilla",120],["pechuga",100],["mozzarella",50],["pimenton",.2],["cebolla",20],["aceite",5],["sal",1]],
+   p:"Saltea el pollo en tiras con cebolla y pimentón. Rellena media tortilla con el pollo y el queso, dobla y dora por ambos lados hasta que el queso se derrita. Corta en triángulos."},
+  {id:"wrapspollo", g:"tasty", n:"Wraps de pollo, aguacate y lechuga", t:"AC", f:true, i:[["tortilla",120],["pechuga",100],["aguacate",.25],["lechuga",30],["tomate",30],["mayonesa",15],["sal",1],["aceite",3]],
+   p:"Asa el pollo con sal y córtalo en tiras. Unta la tortilla con mayonesa, pon lechuga, tomate, aguacate y pollo, y enrolla apretado."},
+  {id:"pizzatortilla", g:"tasty", n:"Pizza de tortilla en sartén", t:"C", i:[["tortilla",120],["salsa",30],["mozzarella",60],["jamon",30],["champinon",30]],
+   p:"Pon una tortilla en el sartén a fuego bajo, úntale salsa de tomate, queso, jamón y champiñones. Tapa 4 a 5 min hasta que el queso se derrita y la base quede crocante."},
+  {id:"pastaunaolla", g:"tasty", n:"Pasta cremosa con pollo y champiñones en una olla", t:"AC", i:[["pasta",100],["pechuga",100],["champinon",50],["crema",40],["cebolla",20],["cubo",3],...B],
+   p:"Dora el pollo en trozos en una olla, agrega cebolla y champiñones, luego la pasta cruda partida, el caldo y agua que la cubra. Cocina revolviendo hasta que la pasta esté lista y termina con la crema."},
+  {id:"arrozfrito", g:"tasty", n:"Arroz frito con huevo y verduras", t:"AC", i:[["arroz",80],["huevo",1],["arveja",30],["zanahoria",30],["larga",15],["salchicha",40],...B],
+   p:"Usa arroz cocido del día anterior. Saltea zanahoria, arveja y salchicha a fuego alto, agrega el arroz, haz un espacio y revuelve el huevo ahí. Mezcla y cebolla larga al final."},
+  {id:"papasrellenas", g:"tasty", n:"Papas al horno rellenas de queso y tocineta", t:"C", i:[["papa",250],["mozzarella",40],["tocineta",25],["crema",20],["larga",10],["sal",1]],
+   p:"Cocina las papas enteras hasta que estén blandas, ábrelas por arriba, aplasta un poco el centro con crema y sal, y rellena con queso y tocineta picada. Horno 10 min hasta gratinar."},
+  {id:"hamburguesa", g:"tasty", n:"Hamburguesa casera con queso", t:"AC", i:[["panhamburguesa",80],["molida",120],["mozzarella",20],["lechuga",15],["tomate",30],["cebolla",15],["mayonesa",15],["sal",1]],
+   p:"Arma la carne en discos con sal y ásala 4 min por lado; pon el queso al final para que se derrita. Pan tostado, lechuga, tomate, cebolla y mayonesa."},
+  {id:"bowlpollo", g:"tasty", n:"Bowl de arroz, pollo, aguacate y maíz", t:"AC", f:true, i:[["arroz",80],["pechuga",120],["aguacate",.25],["maiz",40],["tomate",30],["limon",10],...B],
+   p:"Arroz en el fondo del plato, encima pollo asado en cubos, aguacate, maíz tierno y tomate picado. Un poco de limón y sal."},
+  {id:"pollocrocante", g:"tasty", n:"Pollo crocante apanado con hojuelas de maíz", t:"AC", i:[["pechuga",150],["hojuela",25],["huevo",.5],["francesa",120],["limon",10],["aceite",15],["sal",2]],
+   p:"Tritura las hojuelas de maíz. Pasa el pollo en tiras por huevo batido y luego por las hojuelas. Hornea o fríe en freidora de aire 15 min a 200 °C. Con papas a la francesa."},
+  {id:"huevossalsa", g:"tasty", n:"Huevos en salsa de tomate (shakshuka)", t:"C", i:[["huevo",2],["tomate",120],["cebolla",30],["pimenton",.25],["pan",50],["comino",1],...B],
+   p:"Sofríe cebolla y pimentón, agrega tomate picado y comino y deja espesar 10 min. Haz huecos, rompe los huevos ahí, tapa 5 min. Moja con pan."},
+  // ---------- Desayunos dulces y con galletas ----------
+  {id:"galletasquesito", g:"dulce", n:"Galletas saladas con quesito y mermelada", t:"D", i:[["galletasal",40],["queso",40],["mermelada",20],["cafe",10],["leche",150]],
+   p:"Galletas con una tajada de quesito y un poco de mermelada encima. Café con leche."},
+  {id:"galletasmani", g:"dulce", n:"Galletas con crema de maní y banano", t:"D", i:[["galletasal",40],["cremamani",20],["banano",1],["leche",200]],
+   p:"Unta las galletas con crema de maní y pon rodajas de banano encima. Con un vaso de leche."},
+  {id:"lechegalletas", g:"dulce", n:"Leche con galletas y fruta", t:"D", i:[["galletadulce",50],["leche",250],["banano",1]],
+   p:"Un vaso de leche fría o caliente con galletas para mojar y un banano."},
+  {id:"pannucita", g:"dulce", n:"Pan con crema de chocolate y banano", t:"D", i:[["pan",70],["nucita",15],["banano",1],["leche",200]],
+   p:"Pan tostado untado con la crema de chocolate y banano en rodajas. Con leche."},
+  {id:"panarequipe", g:"dulce", n:"Pan con arequipe y quesito", t:"D", i:[["pan",70],["arequipe",20],["queso",30],["cafe",10],["leche",150]],
+   p:"Pan tostado con arequipe y una tajada de quesito encima. Café con leche."},
+  {id:"parfaitgalleta", g:"dulce", n:"Yogur con galleta triturada y fresas", t:"D", f:true, i:[["yogur",150],["galletadulce",30],["fresa",50],["miel",10]],
+   p:"En un vaso alterna capas de yogur, galleta triturada y fresas picadas. Termina con miel."},
+  {id:"granolaleche", g:"dulce", n:"Granola con leche y banano", t:"D", i:[["granola",50],["leche",200],["banano",1]],
+   p:"Granola en un tazón con leche fría y banano en rodajas."},
 ];
 
 /* Secciones de la tienda: cada ingrediente va en la sección donde está en un D1.
    El orden por defecto deja lo refrigerado y congelado para el final, para que no se caliente en el carrito. */
 const SECTIONS = [
-  {id:"fruver",   n:"Frutas y verduras",            items:["tomate","cebolla","larga","zanahoria","pimenton","cilantro","limon","aguacate","banano","lechuga","papa","criolla","platano","ajo","champinon","ahuyama","mazorca"]},
+  {id:"fruver",   n:"Frutas y verduras",            items:["tomate","cebolla","larga","zanahoria","pimenton","cilantro","limon","aguacate","banano","lechuga","papa","criolla","platano","ajo","champinon","ahuyama","mazorca","fresa","espinaca"]},
   {id:"granos",   n:"Granos, pasta y panela",       items:["arroz","lentejas","frijol","garbanzo","pasta","avena","panela"]},
-  {id:"enlatados",n:"Enlatados y salsas",           items:["atun","arveja","salsa","mayonesa"]},
-  {id:"aceites",  n:"Aceites, margarina y condimentos", items:["aceite","margarina","sal","cubo","comino"]},
+  {id:"enlatados",n:"Enlatados y salsas",           items:["atun","arveja","maiz","salsa","mayonesa"]},
+  {id:"aceites",  n:"Aceites, margarina y condimentos", items:["aceite","margarina","sal","cubo","comino","canela"]},
   {id:"cafe",     n:"Café y chocolate",             items:["cafe","chocolate"]},
-  {id:"panaderia",n:"Panadería",                    items:["pan","panperro"]},
-  {id:"lacteos",  n:"Lácteos, huevos y arepas",     items:["huevo","leche","queso","crema","arepa","arepachoclo"]},
+  {id:"dulces",   n:"Cereales, galletas y dulces",  items:["granola","hojuela","pancake","galletasal","galletadulce","miel","mermelada","cremamani","nucita","arequipe"]},
+  {id:"panaderia",n:"Panadería",                    items:["pan","panperro","panhamburguesa","tortilla"]},
+  {id:"lacteos",  n:"Lácteos, huevos y arepas",     items:["huevo","leche","queso","mozzarella","yogur","crema","arepa","arepachoclo"]},
   {id:"congelados",n:"Congelados",                  items:["francesa","empanada"]},
-  {id:"carnes",   n:"Carnes, pollo y embutidos",    items:["muslo","pechuga","molida","res","cerdo","chorizo","chicharron","pezuna","salchicha","basa","milpollo","milcerdo","menudencia","jamon"]},
+  {id:"carnes",   n:"Carnes, pollo y embutidos",    items:["muslo","pechuga","molida","res","cerdo","chorizo","chicharron","pezuna","salchicha","basa","milpollo","milcerdo","menudencia","jamon","tocineta"]},
 ];
 const SEC_OF = Object.fromEntries(SECTIONS.flatMap(s=>s.items.map(i=>[i,s.id])));
 const SEC = Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
+const GROUPS = [
+  ["trad",  "Tradicionales y caseras", "Lo de siempre en Antioquia: frijoles, sancocho, sudados, arepa."],
+  ["tasty", "Tipo Tasty", "Recetas de videos: tostadas de aguacate, wraps, quesadillas, pancakes, bowls."],
+  ["dulce", "Desayunos dulces y con galletas", "Galletas, pan con arequipe o crema de maní, yogur con granola."],
+];
 const ING = Object.fromEntries(INGREDIENTS.map(x=>[x.id,x]));
 const R = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 const MEALS = {D:"Desayuno", A:"Almuerzo", C:"Cena"};
@@ -434,7 +520,7 @@ const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d.toISOStr
 /* ---------- Estado ---------- */
 function defaults(){
   return {
-    settings:{budget:400000, people:2, start:today(), days:15, meals:{D:false,A:true,C:true}, maxRep:2, noKinds:[], split:false},
+    settings:{budget:400000, people:2, start:today(), days:15, meals:{D:false,A:true,C:true}, maxRep:2, noKinds:[], split:false, groups:{trad:true, tasty:true, dulce:true}},
     choice:{},      // ingrediente → id de producto D1 elegido (si no: automático)
     storePrice:{},  // id producto D1 → {price, date} corregido en la tienda
     excluded:[], offRecipes:[], plan:[], checked:{}, have:{}, buyBasic:{}, createdAt:null
@@ -480,7 +566,8 @@ function recipeOk(r, ignoreOff){
     if(ing.kind && S.settings.noKinds.includes(ing.kind)) return false;
     return (OPTIONS[iid]||[]).length > 0; });
 }
-function candidates(meal){ return RECIPES.filter(r=>r.t.includes(meal) && recipeOk(r)); }
+const groupOn = r => (S.settings.groups||{})[r.g||"trad"] !== false;
+function candidates(meal){ return RECIPES.filter(r=>r.t.includes(meal) && groupOn(r) && recipeOk(r)); }
 function half(slot){ return S.settings.split && slot.d >= Math.ceil(S.settings.days/2) ? 2 : 1; }
 function isFresh(ingId){ const o = OPTIONS[ingId]; return o && o[0] && o[0].cat === "Frutas y verduras"; }
 
@@ -620,9 +707,12 @@ function render(){
   renderIngredients();
 
   // Recetas
-  $("#recipeList").innerHTML = RECIPES.map(r=>{ const on=!S.offRecipes.includes(r.id), ok=recipeOk(r,true);
-    return `<div class="card top-row" style="align-items:center"><button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted">${r.t.split("").map(k=>MEALS[k]).join(" · ")} · ≈ ${money(perPlate(r))} por plato${ok?"":" · tiene algo que no comes o que D1 no vende"}</span></button>
-      <label class="toggle"><input type="checkbox" data-rec="${r.id}" ${on?"checked":""}> En menú</label></div>`; }).join("");
+  $("#recipeList").innerHTML = GROUPS.map(([g,gn,gd])=>{ const gOn = (S.settings.groups||{})[g] !== false; const rs = RECIPES.filter(r=>(r.g||"trad")===g);
+    return `<div class="card stack"><div class="top-row" style="align-items:center"><div><h2>${esc(gn)}</h2><p class="note">${esc(gd)} ${rs.length} recetas.</p></div>
+      <label class="toggle"><input type="checkbox" data-group="${g}" ${gOn?"checked":""}> Usar</label></div></div>` +
+    (gOn ? rs.map(r=>{ const on=!S.offRecipes.includes(r.id), ok=recipeOk(r,true);
+      return `<div class="card top-row" style="align-items:center"><button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted">${r.t.split("").map(k=>MEALS[k]).join(" · ")} · ≈ ${money(perPlate(r))} por plato${ok?"":" · tiene algo que no comes o que D1 no vende"}</span></button>
+      <label class="toggle"><input type="checkbox" data-rec="${r.id}" ${on?"checked":""}> En menú</label></div>`; }).join("") : ""); }).join("");
 
   // Ajustes
   $("#sBudget").value = S.settings.budget.toLocaleString("es-CO");
@@ -717,6 +807,7 @@ document.addEventListener("change", e=>{
     if(p && v){ if(v===p.price){ delete S.storePrice[p.id]; toast("Volviste al precio de la web"); } else { S.storePrice[p.id]={price:v, date:new Date().toISOString()}; toast("Precio de tienda guardado"); } buildOptions(); } }
   else if(d.choice!==undefined && t.type==="radio"){ if(t.value) S.choice[d.choice]=t.value; else delete S.choice[d.choice]; toast("Marca guardada"); }
   else if(d.excl){ S.excluded = t.checked ? [...new Set([...S.excluded,d.excl])] : S.excluded.filter(x=>x!==d.excl); }
+  else if(d.group){ S.settings.groups = {...(S.settings.groups||{}), [d.group]: t.checked}; }
   else if(d.rec){ S.offRecipes = t.checked ? S.offRecipes.filter(x=>x!==d.rec) : [...new Set([...S.offRecipes,d.rec])]; }
   else if(d.kind){ st.noKinds = t.checked ? [...new Set([...st.noKinds,d.kind])] : st.noKinds.filter(x=>x!==d.kind); }
   else if(t.id==="sBudget"){ const v=parseMoney(t.value); if(v) st.budget=v; }
@@ -727,7 +818,7 @@ document.addEventListener("change", e=>{
   else if(t.id==="sDays" || ["mD","mA","mC"].includes(t.id)){ if(t.id==="sDays") st.days=+t.value; else st.meals[t.id[1]]=t.checked; save(); regenerate(true); return; }
   else return;
   save();
-  if(d.excl || d.rec || d.kind){ if(S.plan.some(s=>s.r && !recipeOk(R[s.r]))){ S.plan.forEach(s=>{ if(s.r && !recipeOk(R[s.r])) s.lock=false; }); regenerate(true); toast("Ajusté el menú"); return; } }
+  if(d.excl || d.rec || d.kind || d.group){ if(S.plan.some(s=>s.r && (!recipeOk(R[s.r]) || !groupOn(R[s.r])))){ S.plan.forEach(s=>{ if(s.r && (!recipeOk(R[s.r]) || !groupOn(R[s.r]))) s.lock=false; }); regenerate(true); toast("Ajusté el menú"); return; } }
   render();
 });
 $("#regen").addEventListener("click", ()=>{ regenerate(true); toast("Menú nuevo listo"); });
