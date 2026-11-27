@@ -161,6 +161,7 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
       <div class="card top-row"><span>En el carrito</span><b class="num" id="cartTotal">$0</b></div>
       <div id="freshNote" class="notice" hidden></div>
       <div id="listGroups"></div>
+      <button class="link-btn" id="goOrder" style="justify-self:start">Cambiar el orden de las secciones</button>
     </section>
 
     <section class="view stack" id="view-products" hidden aria-labelledby="t-pro">
@@ -198,6 +199,11 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
         <div class="field"><span class="lbl">Frutas y verduras</span>
           <label class="toggle"><input type="checkbox" id="sSplit"> Comprarlas en dos veces (día 1 y mitad de la quincena)</label></div>
         <div class="field"><span class="lbl">No como</span><div class="checks" id="kindChecks"></div></div>
+      </div>
+      <div class="card stack" id="secOrderCard">
+        <h2>Orden de la lista</h2>
+        <p class="note">Ponlas en el orden en que recorres tu D1, de la entrada a la caja. Por defecto lo frío va al final.</p>
+        <div id="secOrder"></div>
       </div>
       <div class="card stack">
         <h2>Copia de seguridad</h2>
@@ -334,6 +340,19 @@ const RECIPES = [
    p:"Cocina la avena en la leche con un poco de panela 5 min revolviendo. Sirve con banano en rodajas."},
 ];
 
+/* Secciones de la tienda: cada ingrediente va en la sección donde está en un D1.
+   El orden por defecto deja lo refrigerado y congelado para el final, para que no se caliente en el carrito. */
+const SECTIONS = [
+  {id:"fruver",   n:"Frutas y verduras",            items:["tomate","cebolla","larga","zanahoria","pimenton","cilantro","limon","aguacate","banano","lechuga","papa","criolla","platano","ajo"]},
+  {id:"granos",   n:"Granos, pasta y panela",       items:["arroz","lentejas","frijol","pasta","avena","panela"]},
+  {id:"enlatados",n:"Enlatados y salsas",           items:["atun","arveja","salsa"]},
+  {id:"aceites",  n:"Aceites, margarina y condimentos", items:["aceite","margarina","sal","cubo","comino"]},
+  {id:"cafe",     n:"Café y chocolate",             items:["cafe","chocolate"]},
+  {id:"lacteos",  n:"Lácteos, huevos y arepas",     items:["huevo","leche","queso","arepa"]},
+  {id:"carnes",   n:"Carnes, pollo y embutidos",    items:["muslo","pechuga","molida","res","cerdo","chorizo","chicharron","pezuna","salchicha"]},
+];
+const SEC_OF = Object.fromEntries(SECTIONS.flatMap(s=>s.items.map(i=>[i,s.id])));
+const SEC = Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
 const ING = Object.fromEntries(INGREDIENTS.map(x=>[x.id,x]));
 const R = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 const MEALS = {D:"Desayuno", A:"Almuerzo", C:"Cena"};
@@ -508,19 +527,24 @@ function render(){
   // Lista
   let cart = 0; const groups = {};
   for(const l of lines){
-    const g = l.ing.basic ? "Básicos (revisa si te faltan)" : l.second ? "Segunda compra: frutas y verduras" : l.p.cat;
+    const g = l.second ? "segunda" : (SEC_OF[l.ing.id] || "otros");
     (groups[g]=groups[g]||[]).push(l); if(l.counts && S.checked[l.key]) cart += l.line;
   }
   $("#cartTotal").textContent = money(cart);
   $("#freshNote").hidden = S.settings.split || S.settings.days <= 8;
   $("#freshNote").textContent = "Es una compra para "+S.settings.days+" días: congela las carnes en porciones el mismo día. Los platos con ensalada o aguacate van en la primera semana.";
-  const order = ["Frutas y verduras","Pollo, carne y pescado","Lácteos y huevos","Despensa","Panadería","Carnes frías","Segunda compra: frutas y verduras","Básicos (revisa si te faltan)"];
+  const order = [...secOrder(), "otros", "segunda"];
   const lg = $("#listGroups"); lg.innerHTML = "";
-  for(const g of Object.keys(groups).sort((a,b)=>order.indexOf(a)-order.indexOf(b))){
+  let stop = 0;
+  for(const g of order){ if(!groups[g]) continue;
+    const rows = groups[g].sort((a,b)=> (a.ing.basic-b.ing.basic) || a.ing.n.localeCompare(b.ing.n));
+    const pending = rows.filter(l=>l.counts && !S.checked[l.key]).length;
+    const title = g==="segunda" ? "Segunda compra (mitad de quincena): frutas y verduras" : g==="otros" ? "Otros" : `${++stop}. ${SEC[g].n}`;
     const box = document.createElement("div");
-    box.innerHTML = `<div class="sec-title">${esc(g)}</div><div class="card">${groups[g].sort((a,b)=>a.ing.n.localeCompare(b.ing.n)).map(itemHTML).join("")}</div>`;
+    box.innerHTML = `<div class="sec-title top-row"><span>${esc(title)}</span><span>${pending?pending+" por echar":"listo"}</span></div><div class="card">${rows.map(itemHTML).join("")}</div>`;
     lg.appendChild(box);
   }
+  renderSecOrder();
 
   // Marcas
   $("#catalogInfo").textContent = `Precios de la web de D1 (d1.com.co), actualizados ${ago(CATALOG.updated)} · ${CATALOG.items.length} productos. Por defecto la app elige la marca y el tamaño que te salen más baratos para lo que necesitas; aquí puedes fijar tu marca.`;
@@ -537,6 +561,18 @@ function render(){
   $("#mD").checked=S.settings.meals.D; $("#mA").checked=S.settings.meals.A; $("#mC").checked=S.settings.meals.C;
   $("#sRep").value = String(S.settings.maxRep); $("#sSplit").checked = S.settings.split;
   $("#kindChecks").innerHTML = KINDS.map(([k,l])=>`<label class="toggle"><input type="checkbox" data-kind="${k}" ${S.settings.noKinds.includes(k)?"checked":""}> ${l}</label>`).join("");
+}
+function secOrder(){
+  const saved = (S.settings.secOrder||[]).filter(id=>SEC[id]);
+  return [...saved, ...SECTIONS.map(s=>s.id).filter(id=>!saved.includes(id))];
+}
+function renderSecOrder(){
+  const o = secOrder();
+  $("#secOrder").innerHTML = o.map((id,i)=>`<div class="opt" style="grid-template-columns:28px 1fr auto">
+    <span class="num muted">${i+1}.</span><span>${esc(SEC[id].n)}</span>
+    <span class="meal-actions"><button class="icon-btn" data-move="${id}" data-dir="-1" aria-label="Subir ${esc(SEC[id].n)}" ${i===0?"disabled":""}>↑</button>
+    <button class="icon-btn" data-move="${id}" data-dir="1" aria-label="Bajar ${esc(SEC[id].n)}" ${i===o.length-1?"disabled":""}>↓</button></span></div>`).join("")
+    + `<button class="link-btn" data-move="reset">Volver al orden normal</button>`;
 }
 function itemHTML(l){
   const k=l.key, done=!!S.checked[k], have=!!S.have[k], off=!l.counts, sp=S.storePrice[l.p.id];
@@ -589,8 +625,13 @@ function openRecipe(id){
 $("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet"||e.target.id==="closeSheet") $("#sheet").hidden=true; });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden=true; });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand]"); if(!t) return;
+  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move]"); if(!t) return;
   const d = t.dataset;
+  if(d.move){
+    if(d.move==="reset") delete S.settings.secOrder;
+    else { const o = secOrder(), i = o.indexOf(d.move), j = i + (+d.dir); if(j>=0 && j<o.length){ [o[i],o[j]]=[o[j],o[i]]; S.settings.secOrder = o; } }
+    save(); render(); return;
+  }
   if(d.swap) swapSlot(+d.swap);
   else if(d.lock){ const s=S.plan[+d.lock]; s.lock=!s.lock; save(); render(); }
   else if(d.recipe) openRecipe(d.recipe);
@@ -599,6 +640,7 @@ document.addEventListener("click", e=>{
   else if(d.brand){ showView("products"); $("#prodSearch").value = ING[d.brand].n; renderIngredients(); }
 });
 $("#prodSearch").addEventListener("input", renderIngredients);
+$("#goOrder").addEventListener("click", ()=>{ showView("settings"); $("#secOrderCard").scrollIntoView(); });
 document.addEventListener("change", e=>{
   const t=e.target, d=t.dataset, st=S.settings;
   if(d.check){ S.checked[d.check]=t.checked; }
@@ -622,7 +664,9 @@ document.addEventListener("change", e=>{
 $("#regen").addEventListener("click", ()=>{ regenerate(true); toast("Menú nuevo listo"); });
 $("#copyList").addEventListener("click", async ()=>{
   const {lines,total} = costOf(S.plan);
-  const txt = "Mercado D1\n" + lines.filter(l=>l.counts).map(l=>`- ${l.packs} × ${l.p.n} (${money(l.line)})${l.second?" [2ª compra]":""}`).join("\n") + "\nTotal: "+money(total);
+  const order = [...secOrder(), "otros", "segunda"]; const sec = l => l.second ? "segunda" : (SEC_OF[l.ing.id]||"otros");
+  const txt = "Mercado D1\n" + order.map(g=>{ const ls = lines.filter(l=>l.counts && sec(l)===g); if(!ls.length) return "";
+    return "\n" + (g==="segunda"?"Segunda compra (frutas y verduras)":g==="otros"?"Otros":SEC[g].n) + "\n" + ls.map(l=>`- ${l.packs} × ${l.p.n} (${money(l.line)})`).join("\n"); }).join("") + "\n\nTotal: "+money(total);
   try { await navigator.clipboard.writeText(txt); toast("Lista copiada"); } catch(e){ showView("settings"); $("#backup").value=txt; $("#backup").select(); toast("Selecciona y copia el texto"); }
 });
 $("#copyBackup").addEventListener("click", async ()=>{ const ta=$("#backup"); ta.value=JSON.stringify(S);
