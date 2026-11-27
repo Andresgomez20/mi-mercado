@@ -238,10 +238,15 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
 const INGREDIENTS = [
   {id:"arroz", n:"Arroz", unit:"g", match:/^arroz (diana|est[aá]ndar|econ[oó]mico|premium)\b/i},
   {id:"lentejas", n:"Lentejas", unit:"g", match:/^lenteja/i},
-  {id:"frijol", n:"Fríjol rojo", unit:"g", match:/^fr[ií]jol (rojo|cargamanto rojo|bola roja)/i},
-  {id:"garbanzo", n:"Garbanzo", unit:"g", match:/^garbanzo/i},
+  {id:"frijol", n:"Fríjol cargamanto", unit:"g", match:/^fr[ií]jol (cargamanto rojo|rojo|bola roja)/i, prefer:/cargamanto/i},
+  {id:"arepa", n:"Arepa blanca (paisa)", unit:"g", match:/^arepa (blanca|ma[ií]z margarina)/i},
+  {id:"chorizo", n:"Chorizo antioqueño", unit:"g", match:/^chorizo (antioque|campes|santarrosano)/i, kind:"cerdo"},
+  {id:"chicharron", n:"Chicharrón", unit:"g", match:/^chicharr[oó]n \d/i, kind:"cerdo"},
+  {id:"pezuna", n:"Pezuña de cerdo (garra)", unit:"g", match:/^pezu[ñn]a de cerdo/i, kind:"cerdo"},
+  {id:"chocolate", n:"Chocolate de mesa", unit:"g", match:/^chocolate de la taza/i},
+  {id:"panela", n:"Panela", unit:"g", match:/^panela (fraccionada|pastilla|redonda|pulverizada el)/i},
+  {id:"salchicha", n:"Salchicha", unit:"g", match:/^salchicha (tradicional|campestre|manguera|minimangue)/i, kind:"cerdo"},
   {id:"pasta", n:"Spaghetti", unit:"g", match:/^spa(g|gh)u?etti|^spaguetti/i},
-  {id:"harina", n:"Harina de maíz para arepas", unit:"g", match:/^harina de ma[ií]z/i},
   {id:"avena", n:"Avena en hojuelas", unit:"g", match:/^avena en hojuelas/i},
   {id:"cafe", n:"Café molido", unit:"g", match:/^caf[eé] (tost|excelso)|^cafe sello rojo/i},
   {id:"atun", n:"Atún en lata", unit:"g", match:/^at[uú]n (en agua|en aceite|rallado)/i, kind:"pescado"},
@@ -249,15 +254,14 @@ const INGREDIENTS = [
   {id:"salsa", n:"Salsa de tomate", unit:"g", match:/^salsa de tomate/i},
   {id:"huevo", n:"Huevos", unit:"und", match:/^huevo (tipo a|aa)/i},
   {id:"leche", n:"Leche entera", unit:"ml", match:/^leche entera (bolsa|tetra)/i},
-  {id:"queso", n:"Queso campesino", unit:"g", match:/^queso campesino|^cuajada/i},
+  {id:"queso", n:"Quesito", unit:"g", match:/^quesito (fresco|cuadrado)|^queso campesino|^cuajada/i, prefer:/quesito/i},
   {id:"margarina", n:"Margarina", unit:"g", match:/^esparcible vegetal|^barra esparcible/i},
   {id:"muslo", n:"Muslos de pollo", unit:"g", match:/muslos de pollo|^entremuslos/i, kind:"pollo"},
   {id:"pechuga", n:"Pechuga de pollo", unit:"g", match:/^(filetes|trozos) de pechuga/i, kind:"pollo"},
   {id:"molida", n:"Carne molida de res", unit:"g", match:/^molida de res/i, kind:"res"},
   {id:"res", n:"Carne de res para sudar", unit:"g", match:/^sudar de res|^costilla carnuda de res/i, kind:"res"},
   {id:"cerdo", n:"Carne de cerdo", unit:"g", match:/^pulpa de cerdo|^lomo de cerdo/i, kind:"cerdo"},
-  {id:"pan", n:"Pan tajado", unit:"g", match:/^pan tajado (blanco|mantequilla)/i},
-  {id:"papa", n:"Papa", unit:"g", match:/^papa (pastusa|pareja|capira|mini)/i},
+  {id:"papa", n:"Papa", unit:"g", match:/^papa (pastusa|pareja|capira|mini)/i, prefer:/capira|pastusa|pareja/i},
   {id:"criolla", n:"Papa criolla", unit:"g", match:/^papa criolla/i},
   {id:"platano", n:"Plátano", unit:"g", match:/^pl[aá]tano x/i},
   {id:"cebolla", n:"Cebolla cabezona", unit:"g", match:/^cebolla cabezona/i},
@@ -281,52 +285,53 @@ const INGREDIENTS = [
    f: lleva fruta/verdura fresca que no aguanta mucho (se pone en la primera mitad si se puede). */
 const B = [["aceite",10],["sal",2],["ajo",3]];
 const RECIPES = [
+  // Almuerzos
+  {id:"frijolesgarra", n:"Frijoles con garra, arroz y maduro", t:"A", f:true, i:[["frijol",80],["pezuna",120],["arroz",70],["platano",150],["aguacate",.25],["arepa",60],["tomate",40],["larga",15],["zanahoria",20],["comino",1],...B],
+   p:"Deja los frijoles en remojo la noche anterior. Cocínalos en olla a presión con la pezuña y la zanahoria 40 min, agrega hogao de tomate y cebolla larga y deja espesar. Con arroz, tajadas de maduro, aguacate y arepa."},
+  {id:"bandeja", n:"Bandeja paisa", t:"A", f:true, i:[["frijol",80],["arroz",70],["molida",80],["chicharron",80],["chorizo",75],["huevo",1],["platano",150],["aguacate",.25],["arepa",60],["tomate",30],["larga",10],["comino",1],...B],
+   p:"Frijoles con hogao, arroz blanco, carne molida sofrita, chicharrón y chorizo fritos, huevo frito, tajadas de maduro, aguacate y arepa. Buena para domingo: los frijoles que sobran sirven para el calentado."},
+  {id:"sancocho", n:"Sancocho de gallina o pollo", t:"A", i:[["muslo",160],["papa",200],["platano",100],["cilantro",8],["larga",20],["arroz",60],["aguacate",.25],["cubo",3],...B],
+   p:"Hierve el pollo con cebolla larga y ajo 20 min, agrega el plátano verde en trozos y luego la papa; 30 min más. Cilantro al final. Con arroz y aguacate."},
+  {id:"sudadopollo", n:"Sudado de pollo con papa", t:"AC", i:[["muslo",180],["papa",180],["tomate",80],["cebolla",40],["arroz",70],["cubo",3],["comino",1],...B],
+   p:"Sofríe cebolla y tomate, agrega el pollo y la papa en trozos, el caldo y un vaso de agua. Tapa 30 min a fuego medio. Con arroz."},
   {id:"arrozpollo", n:"Arroz con pollo", t:"AC", i:[["arroz",80],["muslo",150],["arveja",40],["cebolla",30],["pimenton",.15],["zanahoria",30],["cubo",3],["comino",1],...B],
    p:"Dora el pollo en trozos, sofríe cebolla, pimentón y ajo, agrega el arroz, la arveja, el caldo y el doble de agua que de arroz. Tapa a fuego bajo 20 min."},
   {id:"lentejas", n:"Lentejas con arroz y maduro", t:"AC", i:[["lentejas",70],["arroz",70],["platano",150],["cebolla",25],["tomate",40],["zanahoria",30],["comino",1],...B],
-   p:"Cocina las lentejas con zanahoria 25 min y agrega un hogao de tomate y cebolla. Sirve con arroz y plátano maduro frito o al horno."},
-  {id:"frijoles", n:"Fríjoles con arroz, huevo y aguacate", t:"A", f:true, i:[["frijol",70],["arroz",70],["huevo",1],["aguacate",.25],["platano",150],["larga",15],["tomate",30],...B],
-   p:"Deja los fríjoles en remojo la noche anterior, cocínalos hasta ablandar (olla a presión 30 min) y agrega hogao. Sirve con arroz, huevo frito, maduro y aguacate."},
-  {id:"sudadopollo", n:"Sudado de pollo con papa", t:"AC", i:[["muslo",180],["papa",180],["tomate",80],["cebolla",40],["arroz",70],["cubo",3],["comino",1],...B],
-   p:"Sofríe cebolla y tomate, agrega el pollo y la papa en trozos, el caldo y un vaso de agua. Tapa 30 min a fuego medio. Con arroz."},
+   p:"Cocina las lentejas con zanahoria 25 min y agrega hogao de tomate y cebolla. Con arroz y maduro."},
+  {id:"sudadores", n:"Posta de res sudada con papa", t:"A", i:[["res",130],["papa",220],["tomate",60],["cebolla",40],["arroz",60],["cubo",3],["comino",1],...B],
+   p:"Sofríe cebolla y tomate, agrega la carne en trozos y un vaso de agua; tapa 40 min (20 en olla a presión). Agrega la papa los últimos 20 min. Con arroz."},
   {id:"molidacriolla", n:"Carne molida con papa criolla", t:"AC", i:[["molida",100],["criolla",150],["tomate",50],["cebolla",30],["arroz",70],["comino",1],...B],
    p:"Sofríe la carne con cebolla, tomate y comino. Cocina la papa criolla en agua con sal 15 min o dórala. Con arroz."},
-  {id:"bolonesa", n:"Spaghetti a la boloñesa", t:"AC", i:[["pasta",100],["molida",80],["salsa",50],["cebolla",25],["zanahoria",20],...B],
+  {id:"chuletacerdo", n:"Carne de cerdo en salsa con arroz y ensalada", t:"AC", f:true, i:[["cerdo",130],["arroz",70],["tomate",50],["cebolla",25],["lechuga",30],["zanahoria",30],["limon",20],...B],
+   p:"Dora el cerdo, agrega tomate y cebolla picados y un poco de agua; 25 min tapado. Ensalada de lechuga y zanahoria con limón. Con arroz."},
+  {id:"pechuga", n:"Pechuga a la plancha con arroz y ensalada", t:"AC", f:true, i:[["pechuga",150],["arroz",70],["tomate",50],["aguacate",.25],["limon",15],["lechuga",30],...B],
+   p:"Adoba la pechuga con ajo, sal y limón y ásala 5 min por lado. Ensalada de tomate, lechuga y aguacate. Con arroz."},
+  {id:"bolonesa", n:"Espaguetis con carne molida", t:"AC", i:[["pasta",100],["molida",80],["salsa",50],["cebolla",25],["zanahoria",20],...B],
    p:"Cocina la pasta. Aparte sofríe cebolla y zanahoria rallada, agrega la carne y la salsa de tomate, deja 10 min y mezcla."},
   {id:"pastaatun", n:"Pasta con atún", t:"AC", i:[["pasta",100],["atun",80],["salsa",40],["cebolla",20],...B],
    p:"Cocina la pasta. Sofríe la cebolla, agrega el atún escurrido y la salsa de tomate, y mezcla con la pasta."},
-  {id:"arrozhuevo", n:"Arroz con huevo y maduro", t:"AC", i:[["arroz",90],["huevo",2],["platano",150],["tomate",40],["larga",15],...B],
-   p:"Arroz blanco, huevos pericos con tomate y cebolla larga, y maduro frito."},
-  {id:"sancocho", n:"Sancocho de pollo", t:"A", i:[["muslo",150],["papa",200],["platano",100],["cilantro",8],["larga",20],["arroz",60],["cubo",3],...B],
-   p:"Hierve el pollo con cebolla larga y ajo 20 min, agrega el plátano verde en trozos y luego la papa. 30 min más. Cilantro al final. Con arroz."},
-  {id:"cerdosalsa", n:"Cerdo en salsa con ensalada", t:"AC", f:true, i:[["cerdo",130],["arroz",70],["tomate",50],["cebolla",25],["lechuga",30],["zanahoria",30],["limon",20],...B],
-   p:"Dora el cerdo, agrega tomate y cebolla picados y un poco de agua; 25 min tapado. Ensalada de lechuga y zanahoria con limón. Con arroz."},
-  {id:"tortilla", n:"Tortilla de papa con ensalada", t:"C", f:true, i:[["huevo",2],["papa",150],["cebolla",40],["tomate",50],["lechuga",30],...B],
-   p:"Fríe la papa en rodajas finas con cebolla a fuego bajo, mézclala con los huevos batidos y cuaja en sartén por ambos lados."},
-  {id:"garbanzos", n:"Garbanzos guisados con arroz", t:"AC", i:[["garbanzo",70],["arroz",70],["tomate",60],["cebolla",30],["pimenton",.15],["zanahoria",30],["comino",1],...B],
-   p:"Remoja los garbanzos la noche anterior y cocínalos (olla a presión 35 min). Agrega hogao con pimentón y zanahoria. Con arroz."},
-  {id:"arepaqueso", n:"Arepa con queso y huevo", t:"CD", i:[["harina",80],["queso",40],["huevo",1],["margarina",5],["sal",1]],
-   p:"Amasa la harina con agua tibia y sal, arma las arepas y ásalas. Acompaña con queso y huevo."},
-  {id:"sudadores", n:"Carne de res sudada con papa", t:"A", i:[["res",130],["papa",220],["tomate",60],["cebolla",40],["arroz",60],["cubo",3],["comino",1],...B],
-   p:"Sofríe cebolla y tomate, agrega la carne en trozos y un vaso de agua, tapa 40 min (20 en olla a presión). Agrega la papa los últimos 20 min. Con arroz."},
-  {id:"pechuga", n:"Pechuga a la plancha con arroz y ensalada", t:"AC", f:true, i:[["pechuga",150],["arroz",70],["tomate",50],["aguacate",.25],["limon",15],["lechuga",30],...B],
-   p:"Adoba la pechuga con ajo, sal y limón y ásala 5 min por lado. Ensalada de tomate, lechuga y aguacate. Con arroz."},
   {id:"arrozatun", n:"Arroz con atún y verduras", t:"AC", i:[["arroz",80],["atun",60],["arveja",40],["cebolla",20],["pimenton",.1],...B],
    p:"Prepara el arroz y, cuando esté casi listo, mezcla con el atún, la arveja y un sofrito de cebolla y pimentón."},
-  {id:"pericoarepa", n:"Huevos pericos con arepa", t:"CD", i:[["huevo",2],["harina",70],["tomate",40],["larga",15],["sal",1],["aceite",5]],
-   p:"Sofríe tomate y cebolla larga, agrega los huevos batidos y revuelve. Con arepa asada."},
+  {id:"salchichapapa", n:"Salchichas guisadas con papa y arroz", t:"AC", i:[["salchicha",100],["papa",150],["tomate",60],["cebolla",30],["arroz",60],...B],
+   p:"Sofríe cebolla y tomate, agrega las salchichas en rodajas y la papa en cubos con un poco de agua; 20 min tapado. Con arroz."},
+  {id:"arrozhuevo", n:"Arroz con huevo y maduro", t:"AC", i:[["arroz",90],["huevo",2],["platano",150],["tomate",40],["larga",15],...B],
+   p:"Arroz blanco, huevos pericos con tomate y cebolla larga, y tajadas de maduro."},
+  // Comidas (noche)
+  {id:"arepachorizo", n:"Arepa con chorizo y hogao", t:"C", i:[["arepa",100],["chorizo",75],["tomate",40],["larga",15],["queso",30],...B],
+   p:"Asa la arepa y el chorizo. Hogao de tomate y cebolla larga por encima, y quesito."},
   {id:"sopaverduras", n:"Sopa de verduras con pollo", t:"C", i:[["muslo",100],["papa",100],["zanahoria",40],["arveja",40],["cilantro",5],["cubo",3],...B],
    p:"Hierve el pollo con caldo y ajo 20 min, desmecha, agrega papa y zanahoria en cubos y la arveja. 20 min más y cilantro al final."},
-  {id:"arepacafe", n:"Arepa con huevo y café con leche", t:"D", i:[["harina",70],["huevo",1],["cafe",10],["leche",150],["sal",1]],
-   p:"Arepa asada, huevo frito o cocido, y café con leche."},
-  {id:"panperico", n:"Pan con huevos pericos y café", t:"D", i:[["pan",60],["huevo",2],["tomate",30],["larga",10],["cafe",10],["leche",150]],
-   p:"Huevos pericos con tomate y cebolla larga, pan tajado y café con leche."},
-  {id:"changua", n:"Changua", t:"D", i:[["leche",250],["huevo",1],["pan",40],["larga",10],["cilantro",3],["sal",1]],
-   p:"Calienta la leche con un poco de agua y cebolla larga, rompe el huevo dentro y cocina 3 min. Cilantro y pan."},
-  {id:"avena", n:"Avena con banano", t:"D", f:true, i:[["avena",40],["leche",200],["banano",1]],
-   p:"Cocina la avena en la leche 5 min revolviendo. Sirve con banano en rodajas."},
-  {id:"caldopapa", n:"Caldo de papa con huevo", t:"D", i:[["papa",150],["huevo",1],["cilantro",3],["larga",10],["pan",40],["cubo",3]],
-   p:"Hierve la papa en cubos con cebolla larga y caldo 15 min, agrega el huevo y cocina 3 min. Cilantro y pan."},
+  // Desayunos (y comida liviana)
+  {id:"arepaquesito", n:"Arepa con quesito y chocolate", t:"DC", i:[["arepa",100],["queso",50],["chocolate",20],["leche",200],["margarina",5]],
+   p:"Asa la arepa con un poquito de mantequilla y sírvela con quesito. Chocolate: disuelve la pastilla en leche caliente y bate con molinillo."},
+  {id:"calentado", n:"Calentado con huevo y arepa", t:"D", i:[["frijol",50],["arroz",50],["huevo",1],["arepa",100],["cafe",10],["leche",150],...B],
+   p:"Calienta en sartén los frijoles y el arroz que sobraron (o prepáralos), con un poco de hogao. Con huevo frito, arepa y café con leche."},
+  {id:"pericoarepa", n:"Huevos pericos con arepa", t:"DC", i:[["huevo",2],["arepa",100],["tomate",40],["larga",15],["cafe",10],["leche",150],["sal",1],["aceite",5]],
+   p:"Sofríe tomate y cebolla larga, agrega los huevos batidos y revuelve. Con arepa asada y café con leche."},
+  {id:"aguapanela", n:"Aguapanela con quesito y arepa", t:"DC", i:[["panela",40],["queso",50],["arepa",100],["limon",10]],
+   p:"Hierve agua con la panela hasta que se disuelva (con unas gotas de limón si te gusta). Sírvela caliente con quesito y arepa."},
+  {id:"avena", n:"Avena con banano", t:"D", f:true, i:[["avena",40],["leche",200],["banano",1],["panela",10]],
+   p:"Cocina la avena en la leche con un poco de panela 5 min revolviendo. Sirve con banano en rodajas."},
 ];
 
 const ING = Object.fromEntries(INGREDIENTS.map(x=>[x.id,x]));
@@ -372,8 +377,10 @@ function pickProduct(ingId, need){
   const chosen = S.choice[ingId] && opts.find(p=>p.id===S.choice[ingId]);
   const cost = p => Math.max(1, Math.ceil(need/p.size - 1e-9)) * priceOf(p);
   if(chosen) return chosen;
-  let best = opts[0], bc = cost(best);
-  for(const p of opts){ const c = cost(p); if(c < bc){ best = p; bc = c; } }
+  const ing = ING[ingId]; const pref = ing.prefer ? opts.filter(p=>ing.prefer.test(p.n)) : [];
+  const pool = pref.length ? pref : opts;
+  let best = pool[0], bc = cost(best);
+  for(const p of pool){ const c = cost(p); if(c < bc){ best = p; bc = c; } }
   return best;
 }
 
@@ -556,7 +563,7 @@ function renderIngredients(){
         <label class="toggle"><input type="checkbox" data-excl="${ing.id}" ${S.excluded.includes(ing.id)?"checked":""}> No lo como</label></div>
       <p class="note">${need?`Esta quincena necesitas ${fmtQty(need,ing.unit)}.`:"No está en el menú actual."} ${opts.length?opts.length+" opciones en D1.":"D1 no lo tiene en la web ahora."}</p>
       ${opts.length?`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-auto" data-choice="${ing.id}" value="" ${auto?"checked":""}>
-        <label for="ch-${ing.id}-auto"><b>Automático</b><br><span class="small muted">El más barato para lo que necesitas${auto&&chosen?": "+esc(chosen.brand)+" "+fmtQty(chosen.size,chosen.unit):""}</span></label><span></span></div>`:""}
+        <label for="ch-${ing.id}-auto"><b>Automático</b><br><span class="small muted">El más barato para lo que necesitas${ing.prefer?" (entre los tipos usuales en Antioquia)":""}${auto&&chosen?": "+esc(chosen.brand)+" "+fmtQty(chosen.size,chosen.unit):""}</span></label><span></span></div>`:""}
       ${opts.map(p=>`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-${p.id}" data-choice="${ing.id}" value="${p.id}" ${S.choice[ing.id]===p.id?"checked":""}>
         <label for="ch-${ing.id}-${p.id}"><span class="brand">${esc(p.brand)}</span><br>${esc(p.n)}<br><span class="small muted num">${perUnit(p)}${S.storePrice[p.id]?" · precio de tienda":""}</span></label>
         <span class="num" style="text-align:right">${p.list?`<span class="was">${money(p.list)}</span><br>`:""}<b>${money(priceOf(p))}</b></span></div>`).join("")}
