@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mi mercado semanal</title>
+<title>Mi mercado quincenal</title>
 <meta name="theme-color" content="#f4f6f1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 :root {
   --bg: #f4f6f1; --surface: #ffffff; --surface-2: #e9eee4; --ink: #1c2a22; --muted: #5c6b61;
   --line: #d7ded2; --accent: #1f6f4a; --accent-ink: #ffffff; --accent-soft: #dcefe3;
-  --warn: #a35a00; --warn-soft: #fbecd6; --bad: #b3261e; --bad-soft: #f9dedc;
+  --warn: #9a5400; --warn-soft: #fbecd6; --bad: #b3261e; --bad-soft: #f9dedc;
   --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
   --font-text: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r: 14px; --r-sm: 10px;
@@ -35,15 +35,14 @@ body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font-text)
   padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 .wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-h1 { font-size: 22px; } h2 { font-size: 20px; } h3 { font-size: 16px; }
+h1 { font-size: 22px; } h2 { font-size: 18px; } h3 { font-size: 16px; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
-small, .small { font-size: 14px; }
+.small { font-size: 14px; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Resumen fijo arriba */
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 .top .wrap { padding-block: 12px; display: grid; gap: 8px; }
@@ -56,54 +55,53 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chip.warn { background: var(--warn-soft); color: var(--warn); }
 .chip.bad { background: var(--bad-soft); color: var(--bad); }
 
-main .wrap { padding-block: 16px 24px; display: grid; gap: 16px; }
-.view[hidden] { display: none !important; }
-
+main .wrap { padding-block: 16px 24px; }
+.stack { display: grid; gap: 12px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 99px;
   border: 1px solid var(--line); background: var(--surface); font-weight: 600; transition: transform .1s, background .15s; }
 .btn:active { transform: scale(.97); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.small { min-height: 36px; padding: 0 12px; font-size: 14px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
-.day h3 { margin-bottom: 6px; }
+.note { font-size: 14px; color: var(--muted); margin: 0; }
+.notice { font-size: 14px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--warn-soft); color: var(--warn); }
+
+.day h3 { margin-bottom: 4px; }
 .meal { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
 .meal:first-of-type { border-top: 0; }
 .meal-label { font-size: 13px; font-weight: 600; color: var(--muted); }
-.meal-name { min-width: 0; }
-.meal-name b { font-weight: 600; display: block; }
-.meal-name .small { color: var(--muted); }
 .meal-actions { display: flex; gap: 6px; }
 .icon-btn { width: 40px; height: 40px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
 .icon-btn svg { width: 18px; height: 18px; }
 .icon-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-.recipe-open { all: unset; cursor: pointer; display: block; }
-.recipe-open:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+.icon-btn:disabled { opacity: .4; }
+.plain { all: unset; cursor: pointer; display: block; min-width: 0; }
+.plain:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+.plain b { font-weight: 600; display: block; }
 
-.sec-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 4px 0 -4px; }
-.item { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.sec-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 8px 0 6px; }
+.item { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
 .item:first-child { border-top: 0; }
-.item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
-.item.done .item-name { text-decoration: line-through; color: var(--muted); }
-.item.have { opacity: .55; }
+.item input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); }
+.item.done .item-name b { text-decoration: line-through; color: var(--muted); }
+.item.off { opacity: .55; }
 .item-name { min-width: 0; }
 .item-name b { font-weight: 600; }
-.item-right { display: grid; justify-items: end; gap: 2px; }
-.price-in { width: 92px; text-align: right; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.brand { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.item-right { display: grid; justify-items: end; gap: 4px; text-align: right; }
+.price-in { width: 96px; text-align: right; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.price-in.fixed { border-color: var(--warn); }
+.was { text-decoration: line-through; color: var(--muted); font-size: 13px; }
+.save { color: var(--accent); font-size: 13px; font-weight: 600; }
 .link-btn { background: none; border: 0; padding: 4px 0; color: var(--accent); font-weight: 600; font-size: 14px; }
 
-table { width: 100%; border-collapse: collapse; }
-.table-wrap { overflow-x: auto; }
-th, td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
-th { font-size: 13px; color: var(--muted); font-weight: 600; border-top: 0; }
-td input[type="text"] { width: 100%; min-width: 70px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
-td input.sz { width: 70px; }
-
+.opt { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.opt input { accent-color: var(--accent); width: 18px; height: 18px; }
 .field { display: grid; gap: 6px; }
-.field label { font-size: 14px; font-weight: 600; }
-.field input[type="text"], .field select, textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); min-height: 44px; }
-textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); }
+.field > label, .field > .lbl { font-size: 14px; font-weight: 600; }
+.field input[type="text"], .field input[type="date"], .field select, .search { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); min-height: 44px; width: 100%; }
+textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font: 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .checks { display: flex; flex-wrap: wrap; gap: 8px; }
 .toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); font-size: 15px; }
@@ -119,8 +117,7 @@ textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, m
 .sheet { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / .4); display: grid; align-items: end; }
 .sheet-body { background: var(--surface); border-radius: 18px 18px 0 0; max-height: 85vh; overflow: auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); max-width: 760px; width: 100%; margin: 0 auto; display: grid; gap: 12px; }
 .sheet-body ul { margin: 0; padding-left: 20px; }
-.note { font-size: 14px; color: var(--muted); }
-.toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-size: 14px; font-weight: 600; z-index: 30; }
+.toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-size: 14px; font-weight: 600; z-index: 30; max-width: 90vw; text-align: center; }
 @media (max-width: 420px) { .meal { grid-template-columns: 1fr auto; } .meal-label { grid-column: 1 / -1; margin-bottom: -6px; } .grid2 { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -130,11 +127,11 @@ textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, m
   <div class="wrap">
     <div class="top-row">
       <div>
-        <div class="small muted" id="weekLabel">Semana</div>
+        <div class="small muted" id="periodLabel">Quincena</div>
         <div class="total num" id="totalLabel">$0</div>
       </div>
       <div style="text-align:right">
-        <span class="chip" id="statusChip">Dentro del presupuesto</span>
+        <span class="chip" id="statusChip">…</span>
         <div class="small muted num" id="budgetLabel" style="margin-top:4px">de $0</div>
       </div>
     </div>
@@ -144,80 +141,75 @@ textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, m
 
 <main>
   <div class="wrap">
-    <!-- MENÚ -->
-    <section class="view" id="view-menu" aria-labelledby="t-menu">
-      <div class="top-row" style="margin-bottom:12px">
-        <h1 id="t-menu">Menú de la semana</h1>
-        <button class="btn primary small" id="regen">Armar otra semana</button>
+    <div id="loadError" class="notice" hidden style="margin-bottom:12px"></div>
+
+    <section class="view stack" id="view-menu" aria-labelledby="t-menu">
+      <div class="top-row">
+        <h1 id="t-menu">Menú de la quincena</h1>
+        <button class="btn primary small" id="regen">Armar otro menú</button>
       </div>
-      <p class="note" style="margin:0 0 12px">Fija con el candado lo que quieras conservar y toca “Cambiar” para pedir otro plato. Toca un plato para ver la receta.</p>
-      <div id="days" style="display:grid;gap:12px"></div>
+      <p class="note">Fija con el candado lo que quieras conservar; “Cambiar” trae otro plato. Toca un plato para ver la receta.</p>
+      <div id="days" class="stack"></div>
     </section>
 
-    <!-- LISTA -->
-    <section class="view" id="view-list" hidden aria-labelledby="t-list">
-      <div class="top-row" style="margin-bottom:8px">
-        <h1 id="t-list">Lista para Ara</h1>
+    <section class="view stack" id="view-list" hidden aria-labelledby="t-list">
+      <div class="top-row">
+        <h1 id="t-list">Lista para D1</h1>
         <button class="btn small" id="copyList">Copiar lista</button>
       </div>
-      <p class="note" style="margin:0 0 12px">En la tienda: marca lo que echas al carrito y corrige el precio si cambió; queda guardado para la próxima semana. “Ya lo tengo” lo saca del total.</p>
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <span>En el carrito</span><b class="num" id="cartTotal">$0</b>
-      </div>
-      <div id="listGroups" style="display:grid;gap:12px"></div>
+      <p class="note">Marca lo que echas al carrito. Si en la tienda el precio es otro, corrígelo: queda marcado como “precio de tienda”.</p>
+      <div class="card top-row"><span>En el carrito</span><b class="num" id="cartTotal">$0</b></div>
+      <div id="freshNote" class="notice" hidden></div>
+      <div id="listGroups"></div>
     </section>
 
-    <!-- RECETAS -->
-    <section class="view" id="view-recipes" hidden aria-labelledby="t-rec">
-      <h1 id="t-rec" style="margin-bottom:8px">Recetas</h1>
-      <p class="note" style="margin:0 0 12px">Desmarca las que no quieres ver en el menú.</p>
-      <div id="recipeList" style="display:grid;gap:8px"></div>
+    <section class="view stack" id="view-products" hidden aria-labelledby="t-pro">
+      <h1 id="t-pro">Productos y marcas</h1>
+      <p class="note" id="catalogInfo"></p>
+      <label class="field"><span class="lbl">Buscar ingrediente</span><input class="search" type="text" id="prodSearch" placeholder="arroz, huevo, pollo…"></label>
+      <div id="ingList" class="stack"></div>
     </section>
 
-    <!-- PRECIOS -->
-    <section class="view" id="view-prices" hidden aria-labelledby="t-pri">
-      <h1 id="t-pri" style="margin-bottom:8px">Productos y precios</h1>
-      <p class="note" style="margin:0 0 12px">Los precios iniciales son estimados. Actualízalos con tu primera factura de Ara. “Básico” = algo que casi siempre tienes (sal, aceite): no se suma salvo que lo pidas en la lista.</p>
-      <div class="card table-wrap">
-        <table>
-          <thead><tr><th>Producto</th><th>Presentación</th><th>Precio</th><th>Básico</th><th>No lo como</th></tr></thead>
-          <tbody id="priceRows"></tbody>
-        </table>
-      </div>
-      <div class="note" id="pricesUpdated"></div>
+    <section class="view stack" id="view-recipes" hidden aria-labelledby="t-rec">
+      <h1 id="t-rec">Recetas</h1>
+      <p class="note">Desmarca las que no quieres ver en el menú.</p>
+      <div id="recipeList" class="stack"></div>
     </section>
 
-    <!-- AJUSTES -->
-    <section class="view" id="view-settings" hidden aria-labelledby="t-set">
-      <h1 id="t-set" style="margin-bottom:12px">Ajustes</h1>
-      <div class="card" style="display:grid;gap:14px">
+    <section class="view stack" id="view-settings" hidden aria-labelledby="t-set">
+      <h1 id="t-set">Ajustes</h1>
+      <div class="card stack">
         <div class="grid2">
-          <div class="field"><label for="sBudget">Presupuesto semanal (COP)</label><input type="text" inputmode="numeric" id="sBudget"></div>
+          <div class="field"><label for="sBudget">Presupuesto del mercado (COP)</label><input type="text" inputmode="numeric" id="sBudget"></div>
           <div class="field"><label for="sPeople">Personas que comen</label>
             <select id="sPeople"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+          <div class="field"><label for="sStart">Primer día del menú</label><input type="date" id="sStart"></div>
+          <div class="field"><label for="sDays">Días que cubre el mercado</label>
+            <select id="sDays"><option value="7">7 días</option><option value="14">14 días</option><option value="15">15 días</option><option value="16">16 días</option></select></div>
         </div>
-        <div class="field"><span style="font-size:14px;font-weight:600">Comidas que planeo</span>
+        <div class="field"><span class="lbl">Comidas que planeo</span>
           <div class="checks">
             <label class="toggle"><input type="checkbox" id="mD"> Desayuno</label>
             <label class="toggle"><input type="checkbox" id="mA"> Almuerzo</label>
             <label class="toggle"><input type="checkbox" id="mC"> Cena</label>
           </div></div>
         <div class="field"><label for="sRep">Repetir un plato máximo</label>
-          <select id="sRep"><option value="1">1 vez por semana</option><option value="2">2 veces por semana</option><option value="3">3 veces por semana</option></select></div>
-        <div class="field"><span style="font-size:14px;font-weight:600">No como</span>
-          <div class="checks" id="kindChecks"></div></div>
+          <select id="sRep"><option value="1">1 vez</option><option value="2">2 veces</option><option value="3">3 veces</option><option value="4">4 veces</option></select></div>
+        <div class="field"><span class="lbl">Frutas y verduras</span>
+          <label class="toggle"><input type="checkbox" id="sSplit"> Comprarlas en dos veces (día 1 y mitad de la quincena)</label></div>
+        <div class="field"><span class="lbl">No como</span><div class="checks" id="kindChecks"></div></div>
       </div>
-      <div class="card" style="display:grid;gap:10px">
+      <div class="card stack">
         <h2>Copia de seguridad</h2>
-        <p class="note" style="margin:0">Tus datos viven en este navegador. Copia este texto para guardarlo, o pega uno guardado y toca “Cargar copia”.</p>
+        <p class="note">Tus datos viven en este navegador. Copia este texto para guardarlo o pásalo a otro aparato.</p>
         <label for="backup" class="small" style="font-weight:600">Datos</label>
         <textarea id="backup" spellcheck="false"></textarea>
         <div class="btn-row">
           <button class="btn small" id="copyBackup">Copiar datos</button>
           <button class="btn small" id="loadBackup">Cargar copia</button>
-          <button class="btn small" id="resetAll">Borrar todo y empezar</button>
+          <button class="btn small" id="resetAll">Borrar todo</button>
         </div>
-        <p class="note" id="resetConfirm" hidden style="margin:0">¿Seguro? Se pierden tus precios y el menú. <button class="link-btn" id="resetYes">Sí, borrar</button> · <button class="link-btn" id="resetNo">Cancelar</button></p>
+        <p class="note" id="resetConfirm" hidden>¿Seguro? Se pierden tus marcas, precios de tienda y el menú. <button class="link-btn" id="resetYes">Sí, borrar</button> · <button class="link-btn" id="resetNo">Cancelar</button></p>
       </div>
     </section>
   </div>
@@ -227,241 +219,236 @@ textarea { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, Menlo, m
   <div class="row" role="tablist">
     <button role="tab" data-view="menu" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Menú</button>
     <button role="tab" data-view="list" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Lista</button>
+    <button role="tab" data-view="products" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Marcas</button>
     <button role="tab" data-view="recipes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 13h16a8 8 0 0 1-16 0zM8 9c0-2 2-2 2-4M13 9c0-2 2-2 2-4"/></svg>Recetas</button>
-    <button role="tab" data-view="prices" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Precios</button>
     <button role="tab" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
   </div>
 </nav>
 
-<div class="sheet" id="sheet" hidden><div class="sheet-body" id="sheetBody" role="dialog" aria-modal="true"></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-body" id="sheetBody" role="dialog" aria-modal="true" aria-label="Receta"></div></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
 "use strict";
-/* ---------- Datos base ----------
-   Precios: ESTIMADOS para Tiendas Ara (Colombia, nov 2026). Corrígelos en la pestaña Precios.
-   unit: g | ml | und. kind: para el filtro "No como". basic: suele estar en casa. */
-const DEFAULT_PRODUCTS = [
-  // Granos y secos
-  {id:"arroz", n:"Arroz", sec:"Granos y secos", size:1000, unit:"g", price:4600},
-  {id:"lentejas", n:"Lentejas", sec:"Granos y secos", size:500, unit:"g", price:3900},
-  {id:"frijol", n:"Fríjol rojo", sec:"Granos y secos", size:500, unit:"g", price:6900},
-  {id:"garbanzo", n:"Garbanzo", sec:"Granos y secos", size:500, unit:"g", price:5200},
-  {id:"pasta", n:"Pasta spaghetti", sec:"Granos y secos", size:500, unit:"g", price:3400},
-  {id:"harina", n:"Harina de maíz para arepas", sec:"Granos y secos", size:1000, unit:"g", price:4300},
-  {id:"avena", n:"Avena en hojuelas", sec:"Granos y secos", size:500, unit:"g", price:4900},
-  {id:"cafe", n:"Café molido", sec:"Granos y secos", size:250, unit:"g", price:8900},
-  // Enlatados y salsas
-  {id:"atun", n:"Atún en lata", sec:"Enlatados y salsas", size:160, unit:"g", price:4900, kind:"pescado"},
-  {id:"arveja", n:"Arveja con zanahoria (lata)", sec:"Enlatados y salsas", size:300, unit:"g", price:3900},
-  {id:"salsa", n:"Salsa de tomate", sec:"Enlatados y salsas", size:400, unit:"g", price:4900},
-  // Lácteos y huevos
-  {id:"huevo", n:"Huevos", sec:"Lácteos y huevos", size:30, unit:"und", price:17900},
-  {id:"leche", n:"Leche entera (bolsa)", sec:"Lácteos y huevos", size:1100, unit:"ml", price:4200},
-  {id:"queso", n:"Queso campesino", sec:"Lácteos y huevos", size:250, unit:"g", price:6500},
-  {id:"mantequilla", n:"Margarina", sec:"Lácteos y huevos", size:250, unit:"g", price:3900},
-  // Carnes
-  {id:"muslo", n:"Pollo muslo y contramuslo", sec:"Carnes", size:1000, unit:"g", price:11900, kind:"pollo"},
-  {id:"pechuga", n:"Pechuga de pollo", sec:"Carnes", size:1000, unit:"g", price:16900, kind:"pollo"},
-  {id:"molida", n:"Carne molida de res", sec:"Carnes", size:500, unit:"g", price:12900, kind:"res"},
-  {id:"res", n:"Carne de res para sudar", sec:"Carnes", size:500, unit:"g", price:14500, kind:"res"},
-  {id:"cerdo", n:"Carne de cerdo en trozos", sec:"Carnes", size:500, unit:"g", price:11900, kind:"cerdo"},
-  // Panadería
-  {id:"pan", n:"Pan tajado", sec:"Panadería", size:450, unit:"g", price:4900},
-  // Fruver
-  {id:"papa", n:"Papa pastusa", sec:"Frutas y verduras", size:1000, unit:"g", price:2900},
-  {id:"criolla", n:"Papa criolla", sec:"Frutas y verduras", size:1000, unit:"g", price:4800},
-  {id:"yuca", n:"Yuca", sec:"Frutas y verduras", size:1000, unit:"g", price:3200},
-  {id:"maduro", n:"Plátano maduro", sec:"Frutas y verduras", size:1, unit:"und", price:1400},
-  {id:"verde", n:"Plátano verde", sec:"Frutas y verduras", size:1, unit:"und", price:1300},
-  {id:"cebolla", n:"Cebolla cabezona", sec:"Frutas y verduras", size:1000, unit:"g", price:3900},
-  {id:"larga", n:"Cebolla larga", sec:"Frutas y verduras", size:250, unit:"g", price:1900},
-  {id:"tomate", n:"Tomate chonto", sec:"Frutas y verduras", size:1000, unit:"g", price:4900},
-  {id:"zanahoria", n:"Zanahoria", sec:"Frutas y verduras", size:1000, unit:"g", price:2900},
-  {id:"pimenton", n:"Pimentón", sec:"Frutas y verduras", size:1, unit:"und", price:1600},
-  {id:"cilantro", n:"Cilantro (atado)", sec:"Frutas y verduras", size:1, unit:"und", price:1200},
-  {id:"limon", n:"Limón", sec:"Frutas y verduras", size:500, unit:"g", price:2900},
-  {id:"aguacate", n:"Aguacate", sec:"Frutas y verduras", size:1, unit:"und", price:3500},
-  {id:"banano", n:"Banano", sec:"Frutas y verduras", size:1000, unit:"g", price:3500},
-  {id:"repollo", n:"Repollo", sec:"Frutas y verduras", size:1, unit:"und", price:3900},
-  // Básicos de despensa
-  {id:"aceite", n:"Aceite", sec:"Despensa", size:1000, unit:"ml", price:9900, basic:true},
-  {id:"sal", n:"Sal", sec:"Despensa", size:1000, unit:"g", price:1900, basic:true},
-  {id:"ajo", n:"Ajo", sec:"Despensa", size:100, unit:"g", price:2500, basic:true},
-  {id:"cubo", n:"Caldo en cubos", sec:"Despensa", size:8, unit:"und", price:3200, basic:true},
-  {id:"comino", n:"Comino y color", sec:"Despensa", size:50, unit:"g", price:2200, basic:true},
+/* ---------- Ingredientes genéricos → productos reales de D1 ----------
+   match: busca en el nombre del producto del catálogo de D1 (data/d1.json).
+   prefer: si hay varios, la opción automática prefiere estos (si no, el más barato para lo que necesitas).
+   unit: unidad de las recetas (debe coincidir con la del producto: g, ml o und).
+   basic: suele estar en casa; no suma salvo que lo pidas. kind: para el filtro "No como". */
+const INGREDIENTS = [
+  {id:"arroz", n:"Arroz", unit:"g", match:/^arroz (diana|est[aá]ndar|econ[oó]mico|premium)\b/i},
+  {id:"lentejas", n:"Lentejas", unit:"g", match:/^lenteja/i},
+  {id:"frijol", n:"Fríjol rojo", unit:"g", match:/^fr[ií]jol (rojo|cargamanto rojo|bola roja)/i},
+  {id:"garbanzo", n:"Garbanzo", unit:"g", match:/^garbanzo/i},
+  {id:"pasta", n:"Spaghetti", unit:"g", match:/^spa(g|gh)u?etti|^spaguetti/i},
+  {id:"harina", n:"Harina de maíz para arepas", unit:"g", match:/^harina de ma[ií]z/i},
+  {id:"avena", n:"Avena en hojuelas", unit:"g", match:/^avena en hojuelas/i},
+  {id:"cafe", n:"Café molido", unit:"g", match:/^caf[eé] (tost|excelso)|^cafe sello rojo/i},
+  {id:"atun", n:"Atún en lata", unit:"g", match:/^at[uú]n (en agua|en aceite|rallado)/i, kind:"pescado"},
+  {id:"arveja", n:"Arveja con zanahoria", unit:"g", match:/^arveja con zanahoria/i},
+  {id:"salsa", n:"Salsa de tomate", unit:"g", match:/^salsa de tomate/i},
+  {id:"huevo", n:"Huevos", unit:"und", match:/^huevo (tipo a|aa)/i},
+  {id:"leche", n:"Leche entera", unit:"ml", match:/^leche entera (bolsa|tetra)/i},
+  {id:"queso", n:"Queso campesino", unit:"g", match:/^queso campesino|^cuajada/i},
+  {id:"margarina", n:"Margarina", unit:"g", match:/^esparcible vegetal|^barra esparcible/i},
+  {id:"muslo", n:"Muslos de pollo", unit:"g", match:/muslos de pollo|^entremuslos/i, kind:"pollo"},
+  {id:"pechuga", n:"Pechuga de pollo", unit:"g", match:/^(filetes|trozos) de pechuga/i, kind:"pollo"},
+  {id:"molida", n:"Carne molida de res", unit:"g", match:/^molida de res/i, kind:"res"},
+  {id:"res", n:"Carne de res para sudar", unit:"g", match:/^sudar de res|^costilla carnuda de res/i, kind:"res"},
+  {id:"cerdo", n:"Carne de cerdo", unit:"g", match:/^pulpa de cerdo|^lomo de cerdo/i, kind:"cerdo"},
+  {id:"pan", n:"Pan tajado", unit:"g", match:/^pan tajado (blanco|mantequilla)/i},
+  {id:"papa", n:"Papa", unit:"g", match:/^papa (pastusa|pareja|capira|mini)/i},
+  {id:"criolla", n:"Papa criolla", unit:"g", match:/^papa criolla/i},
+  {id:"platano", n:"Plátano", unit:"g", match:/^pl[aá]tano x/i},
+  {id:"cebolla", n:"Cebolla cabezona", unit:"g", match:/^cebolla cabezona/i},
+  {id:"larga", n:"Cebolla larga", unit:"g", match:/^cebolla larga/i},
+  {id:"tomate", n:"Tomate chonto", unit:"g", match:/^tomate chonto/i},
+  {id:"zanahoria", n:"Zanahoria", unit:"g", match:/^zanahoria/i},
+  {id:"pimenton", n:"Pimentón", unit:"und", match:/^piment[oó]n unidad/i},
+  {id:"cilantro", n:"Cilantro", unit:"g", match:/^cilantro/i},
+  {id:"limon", n:"Limón", unit:"g", match:/^lim[oó]n/i},
+  {id:"aguacate", n:"Aguacate", unit:"und", match:/^aguacate hass/i},
+  {id:"banano", n:"Banano", unit:"und", match:/^banano/i},
+  {id:"lechuga", n:"Lechuga", unit:"g", match:/^lechuga/i},
+  {id:"aceite", n:"Aceite", unit:"ml", match:/^aceite (vegetal|de soya|de girasol|de canola|canola)/i, basic:true},
+  {id:"sal", n:"Sal", unit:"g", match:/^sal (refisal|marina)/i, basic:true},
+  {id:"ajo", n:"Ajo", unit:"g", match:/^ajo malla/i, basic:true},
+  {id:"cubo", n:"Caldo en cubos", unit:"g", match:/^caldo (de|con) (gallina|costilla)/i, basic:true},
+  {id:"comino", n:"Comino", unit:"g", match:/^comino/i, basic:true},
 ];
 
-/* Recetas: cantidades POR PERSONA. t: D desayuno, A almuerzo, C cena. */
-const B = [["aceite",10],["sal",2],["ajo",3]]; // básicos comunes
-const DEFAULT_RECIPES = [
-  {id:"arrozpollo", n:"Arroz con pollo", t:"AC", i:[["arroz",80],["muslo",150],["arveja",40],["cebolla",30],["pimenton",.15],["zanahoria",30],["cubo",.25],["comino",1],...B],
-   p:"Dora el pollo en trozos, sofríe cebolla, pimentón y ajo, agrega el arroz, la arveja, el cubo y el doble de agua que de arroz. Tapa a fuego bajo 20 min."},
-  {id:"lentejas", n:"Lentejas con arroz y maduro", t:"AC", i:[["lentejas",70],["arroz",70],["maduro",.5],["cebolla",25],["tomate",40],["zanahoria",30],["comino",1],...B],
-   p:"Cocina las lentejas con zanahoria 25 min, agrega un hogao de tomate y cebolla. Sirve con arroz y maduro frito o al horno."},
-  {id:"frijoles", n:"Fríjoles con arroz, huevo y aguacate", t:"A", i:[["frijol",70],["arroz",70],["huevo",1],["aguacate",.25],["maduro",.5],["larga",15],["tomate",30],...B],
+/* Recetas: cantidades POR PERSONA, en la unidad del ingrediente. t: D desayuno, A almuerzo, C cena.
+   f: lleva fruta/verdura fresca que no aguanta mucho (se pone en la primera mitad si se puede). */
+const B = [["aceite",10],["sal",2],["ajo",3]];
+const RECIPES = [
+  {id:"arrozpollo", n:"Arroz con pollo", t:"AC", i:[["arroz",80],["muslo",150],["arveja",40],["cebolla",30],["pimenton",.15],["zanahoria",30],["cubo",3],["comino",1],...B],
+   p:"Dora el pollo en trozos, sofríe cebolla, pimentón y ajo, agrega el arroz, la arveja, el caldo y el doble de agua que de arroz. Tapa a fuego bajo 20 min."},
+  {id:"lentejas", n:"Lentejas con arroz y maduro", t:"AC", i:[["lentejas",70],["arroz",70],["platano",150],["cebolla",25],["tomate",40],["zanahoria",30],["comino",1],...B],
+   p:"Cocina las lentejas con zanahoria 25 min y agrega un hogao de tomate y cebolla. Sirve con arroz y plátano maduro frito o al horno."},
+  {id:"frijoles", n:"Fríjoles con arroz, huevo y aguacate", t:"A", f:true, i:[["frijol",70],["arroz",70],["huevo",1],["aguacate",.25],["platano",150],["larga",15],["tomate",30],...B],
    p:"Deja los fríjoles en remojo la noche anterior, cocínalos hasta ablandar (olla a presión 30 min) y agrega hogao. Sirve con arroz, huevo frito, maduro y aguacate."},
-  {id:"sudadopollo", n:"Sudado de pollo con papa", t:"AC", i:[["muslo",180],["papa",180],["tomate",80],["cebolla",40],["arroz",70],["cubo",.25],["comino",1],...B],
-   p:"Sofríe cebolla y tomate, agrega el pollo y la papa en trozos, el cubo y un vaso de agua. Tapa 30 min a fuego medio. Con arroz."},
+  {id:"sudadopollo", n:"Sudado de pollo con papa", t:"AC", i:[["muslo",180],["papa",180],["tomate",80],["cebolla",40],["arroz",70],["cubo",3],["comino",1],...B],
+   p:"Sofríe cebolla y tomate, agrega el pollo y la papa en trozos, el caldo y un vaso de agua. Tapa 30 min a fuego medio. Con arroz."},
   {id:"molidacriolla", n:"Carne molida con papa criolla", t:"AC", i:[["molida",100],["criolla",150],["tomate",50],["cebolla",30],["arroz",70],["comino",1],...B],
    p:"Sofríe la carne con cebolla, tomate y comino. Cocina la papa criolla en agua con sal 15 min o dórala. Con arroz."},
   {id:"bolonesa", n:"Spaghetti a la boloñesa", t:"AC", i:[["pasta",100],["molida",80],["salsa",50],["cebolla",25],["zanahoria",20],...B],
    p:"Cocina la pasta. Aparte sofríe cebolla y zanahoria rallada, agrega la carne y la salsa de tomate, deja 10 min y mezcla."},
   {id:"pastaatun", n:"Pasta con atún", t:"AC", i:[["pasta",100],["atun",80],["salsa",40],["cebolla",20],...B],
-   p:"Cocina la pasta. Sofríe la cebolla, agrega el atún escurrido y la salsa de tomate, mezcla con la pasta."},
-  {id:"arrozhuevo", n:"Arroz con huevo y maduro", t:"AC", i:[["arroz",90],["huevo",2],["maduro",.5],["tomate",40],["larga",15],...B],
+   p:"Cocina la pasta. Sofríe la cebolla, agrega el atún escurrido y la salsa de tomate, y mezcla con la pasta."},
+  {id:"arrozhuevo", n:"Arroz con huevo y maduro", t:"AC", i:[["arroz",90],["huevo",2],["platano",150],["tomate",40],["larga",15],...B],
    p:"Arroz blanco, huevos pericos con tomate y cebolla larga, y maduro frito."},
-  {id:"sancocho", n:"Sancocho de pollo", t:"A", i:[["muslo",150],["papa",120],["yuca",120],["verde",.33],["cilantro",.1],["larga",20],["arroz",60],["cubo",.25],...B],
-   p:"Hierve el pollo con cebolla larga y ajo 20 min, agrega plátano verde en trozos, luego yuca y papa. 30 min más. Cilantro al final. Con arroz."},
-  {id:"cerdosalsa", n:"Cerdo en salsa con ensalada", t:"AC", i:[["cerdo",130],["arroz",70],["tomate",50],["cebolla",25],["repollo",.08],["zanahoria",30],["limon",20],...B],
-   p:"Dora el cerdo, agrega tomate y cebolla picados y un poco de agua; 25 min tapado. Ensalada de repollo y zanahoria con limón. Con arroz."},
-  {id:"tortilla", n:"Tortilla de papa con ensalada", t:"C", i:[["huevo",2],["papa",150],["cebolla",40],["tomate",50],["repollo",.06],...B],
+  {id:"sancocho", n:"Sancocho de pollo", t:"A", i:[["muslo",150],["papa",200],["platano",100],["cilantro",8],["larga",20],["arroz",60],["cubo",3],...B],
+   p:"Hierve el pollo con cebolla larga y ajo 20 min, agrega el plátano verde en trozos y luego la papa. 30 min más. Cilantro al final. Con arroz."},
+  {id:"cerdosalsa", n:"Cerdo en salsa con ensalada", t:"AC", f:true, i:[["cerdo",130],["arroz",70],["tomate",50],["cebolla",25],["lechuga",30],["zanahoria",30],["limon",20],...B],
+   p:"Dora el cerdo, agrega tomate y cebolla picados y un poco de agua; 25 min tapado. Ensalada de lechuga y zanahoria con limón. Con arroz."},
+  {id:"tortilla", n:"Tortilla de papa con ensalada", t:"C", f:true, i:[["huevo",2],["papa",150],["cebolla",40],["tomate",50],["lechuga",30],...B],
    p:"Fríe la papa en rodajas finas con cebolla a fuego bajo, mézclala con los huevos batidos y cuaja en sartén por ambos lados."},
   {id:"garbanzos", n:"Garbanzos guisados con arroz", t:"AC", i:[["garbanzo",70],["arroz",70],["tomate",60],["cebolla",30],["pimenton",.15],["zanahoria",30],["comino",1],...B],
    p:"Remoja los garbanzos la noche anterior y cocínalos (olla a presión 35 min). Agrega hogao con pimentón y zanahoria. Con arroz."},
-  {id:"arepaqueso", n:"Arepa con queso y huevo", t:"CD", i:[["harina",80],["queso",40],["huevo",1],["mantequilla",5],["sal",1]],
-   p:"Amasa la harina con agua tibia y sal, arma las arepas y ásalas. Rellena o acompaña con queso y huevo."},
-  {id:"sudadores", n:"Carne sudada con yuca y papa", t:"A", i:[["res",130],["yuca",150],["papa",100],["tomate",60],["cebolla",40],["cubo",.25],["comino",1],...B],
-   p:"Sofríe cebolla y tomate, agrega la carne en trozos y un vaso de agua, tapa 40 min (o 20 en olla a presión). Agrega papa y sirve con yuca cocida."},
-  {id:"pechuga", n:"Pechuga a la plancha con arroz y ensalada", t:"AC", i:[["pechuga",150],["arroz",70],["tomate",50],["aguacate",.25],["limon",15],["repollo",.06],...B],
-   p:"Adoba la pechuga con ajo, sal y limón, ásala 5 min por lado. Ensalada de tomate, repollo y aguacate. Con arroz."},
+  {id:"arepaqueso", n:"Arepa con queso y huevo", t:"CD", i:[["harina",80],["queso",40],["huevo",1],["margarina",5],["sal",1]],
+   p:"Amasa la harina con agua tibia y sal, arma las arepas y ásalas. Acompaña con queso y huevo."},
+  {id:"sudadores", n:"Carne de res sudada con papa", t:"A", i:[["res",130],["papa",220],["tomate",60],["cebolla",40],["arroz",60],["cubo",3],["comino",1],...B],
+   p:"Sofríe cebolla y tomate, agrega la carne en trozos y un vaso de agua, tapa 40 min (20 en olla a presión). Agrega la papa los últimos 20 min. Con arroz."},
+  {id:"pechuga", n:"Pechuga a la plancha con arroz y ensalada", t:"AC", f:true, i:[["pechuga",150],["arroz",70],["tomate",50],["aguacate",.25],["limon",15],["lechuga",30],...B],
+   p:"Adoba la pechuga con ajo, sal y limón y ásala 5 min por lado. Ensalada de tomate, lechuga y aguacate. Con arroz."},
   {id:"arrozatun", n:"Arroz con atún y verduras", t:"AC", i:[["arroz",80],["atun",60],["arveja",40],["cebolla",20],["pimenton",.1],...B],
-   p:"Prepara arroz y, cuando esté casi listo, mezcla con el atún, la arveja y un sofrito de cebolla y pimentón."},
+   p:"Prepara el arroz y, cuando esté casi listo, mezcla con el atún, la arveja y un sofrito de cebolla y pimentón."},
   {id:"pericoarepa", n:"Huevos pericos con arepa", t:"CD", i:[["huevo",2],["harina",70],["tomate",40],["larga",15],["sal",1],["aceite",5]],
    p:"Sofríe tomate y cebolla larga, agrega los huevos batidos y revuelve. Con arepa asada."},
-  {id:"sopaverduras", n:"Sopa de verduras con pollo", t:"C", i:[["muslo",100],["papa",100],["zanahoria",40],["arveja",40],["cilantro",.1],["cubo",.25],...B],
-   p:"Hierve el pollo con cubo y ajo 20 min, desmecha, agrega papa y zanahoria en cubos y la arveja. 20 min más y cilantro al final."},
-  // Desayunos
+  {id:"sopaverduras", n:"Sopa de verduras con pollo", t:"C", i:[["muslo",100],["papa",100],["zanahoria",40],["arveja",40],["cilantro",5],["cubo",3],...B],
+   p:"Hierve el pollo con caldo y ajo 20 min, desmecha, agrega papa y zanahoria en cubos y la arveja. 20 min más y cilantro al final."},
   {id:"arepacafe", n:"Arepa con huevo y café con leche", t:"D", i:[["harina",70],["huevo",1],["cafe",10],["leche",150],["sal",1]],
    p:"Arepa asada, huevo frito o cocido, y café con leche."},
   {id:"panperico", n:"Pan con huevos pericos y café", t:"D", i:[["pan",60],["huevo",2],["tomate",30],["larga",10],["cafe",10],["leche",150]],
    p:"Huevos pericos con tomate y cebolla larga, pan tajado y café con leche."},
-  {id:"changua", n:"Changua", t:"D", i:[["leche",250],["huevo",1],["pan",40],["larga",10],["cilantro",.05],["sal",1]],
-   p:"Calienta leche con un poco de agua y cebolla larga, rompe el huevo dentro y cocina 3 min. Cilantro y pan."},
-  {id:"avena", n:"Avena con banano", t:"D", i:[["avena",40],["leche",200],["banano",120]],
+  {id:"changua", n:"Changua", t:"D", i:[["leche",250],["huevo",1],["pan",40],["larga",10],["cilantro",3],["sal",1]],
+   p:"Calienta la leche con un poco de agua y cebolla larga, rompe el huevo dentro y cocina 3 min. Cilantro y pan."},
+  {id:"avena", n:"Avena con banano", t:"D", f:true, i:[["avena",40],["leche",200],["banano",1]],
    p:"Cocina la avena en la leche 5 min revolviendo. Sirve con banano en rodajas."},
-  {id:"caldopapa", n:"Caldo de papa con huevo", t:"D", i:[["papa",150],["huevo",1],["cilantro",.05],["larga",10],["pan",40],["cubo",.25]],
-   p:"Hierve la papa en cubos con cebolla larga y cubo 15 min, agrega el huevo y cocina 3 min. Cilantro y pan."},
+  {id:"caldopapa", n:"Caldo de papa con huevo", t:"D", i:[["papa",150],["huevo",1],["cilantro",3],["larga",10],["pan",40],["cubo",3]],
+   p:"Hierve la papa en cubos con cebolla larga y caldo 15 min, agrega el huevo y cocina 3 min. Cilantro y pan."},
 ];
 
+const ING = Object.fromEntries(INGREDIENTS.map(x=>[x.id,x]));
+const R = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 const MEALS = {D:"Desayuno", A:"Almuerzo", C:"Cena"};
-const DAYS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 const KINDS = [["pollo","Pollo"],["res","Res"],["cerdo","Cerdo"],["pescado","Atún / pescado"]];
-const KEY = "mi-mercado-v1";
+const KEY = "mi-mercado-d1-v1";
 const fmt = new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0});
 const money = v => fmt.format(Math.round(v));
+const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d.toISOString().slice(0,10); };
 
 /* ---------- Estado ---------- */
 function defaults(){
   return {
-    settings:{budget:200000, people:2, meals:{D:false,A:true,C:true}, maxRep:2, noKinds:[]},
-    products: DEFAULT_PRODUCTS.map(p=>({...p})),
-    pricesUpdated: null,
-    excluded: [],        // productos que no como
-    offRecipes: [],      // recetas desactivadas
-    plan: [],            // [{d, m, r, lock}]
-    checked:{}, have:{}, buyBasic:{},
-    createdAt: null
+    settings:{budget:400000, people:2, start:today(), days:15, meals:{D:false,A:true,C:true}, maxRep:2, noKinds:[], split:false},
+    choice:{},      // ingrediente → id de producto D1 elegido (si no: automático)
+    storePrice:{},  // id producto D1 → {price, date} corregido en la tienda
+    excluded:[], offRecipes:[], plan:[], checked:{}, have:{}, buyBasic:{}, createdAt:null
   };
 }
-let S = load();
 function load(){
-  let s = null;
-  try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
-  const d = defaults();
-  if(!s || typeof s !== "object") return d;
-  s = {...d, ...s, settings:{...d.settings, ...(s.settings||{}), meals:{...d.settings.meals, ...((s.settings||{}).meals||{})}}};
-  // productos nuevos del código que no estén guardados
-  const ids = new Set((s.products||[]).map(p=>p.id));
-  s.products = (s.products||[]).concat(DEFAULT_PRODUCTS.filter(p=>!ids.has(p.id)).map(p=>({...p})));
-  return s;
+  let s=null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  const d = defaults(); if(!s || typeof s!=="object") return d;
+  return {...d, ...s, settings:{...d.settings, ...(s.settings||{}), meals:{...d.settings.meals, ...((s.settings||{}).meals||{})}}};
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
-const P = () => Object.fromEntries(S.products.map(p=>[p.id,p]));
-const R = Object.fromEntries(DEFAULT_RECIPES.map(r=>[r.id,r]));
+let S = load();
+let CATALOG = null, OPTIONS = {};   // ingrediente → [productos D1 que coinciden]
+
+/* ---------- Catálogo ---------- */
+function priceOf(p){ const sp = S.storePrice[p.id]; return sp ? sp.price : p.price; }
+function buildOptions(){
+  OPTIONS = {};
+  for(const ing of INGREDIENTS){
+    OPTIONS[ing.id] = CATALOG.items.filter(p => p.avail && p.size && p.unit===ing.unit && ing.match.test(p.n))
+      .sort((a,b)=> priceOf(a)/a.size - priceOf(b)/b.size);
+  }
+}
+// El producto a comprar para cubrir "need": el elegido, o el que cuesta menos en total (empaques completos).
+function pickProduct(ingId, need){
+  const opts = OPTIONS[ingId] || [];
+  if(!opts.length) return null;
+  const chosen = S.choice[ingId] && opts.find(p=>p.id===S.choice[ingId]);
+  const cost = p => Math.max(1, Math.ceil(need/p.size - 1e-9)) * priceOf(p);
+  if(chosen) return chosen;
+  let best = opts[0], bc = cost(best);
+  for(const p of opts){ const c = cost(p); if(c < bc){ best = p; bc = c; } }
+  return best;
+}
 
 /* ---------- Motor ---------- */
-function recipeOk(r, prods){
-  if(S.offRecipes.includes(r.id)) return false;
-  return r.i.every(([pid])=>{
-    const p = prods[pid]; if(!p) return false;
-    if(S.excluded.includes(pid)) return false;
-    if(p.kind && S.settings.noKinds.includes(p.kind)) return false;
-    return true;
-  });
+function recipeOk(r, ignoreOff){
+  if(!ignoreOff && S.offRecipes.includes(r.id)) return false;
+  return r.i.every(([iid])=>{ const ing = ING[iid]; if(!ing) return false;
+    if(S.excluded.includes(iid)) return false;
+    if(ing.kind && S.settings.noKinds.includes(ing.kind)) return false;
+    return (OPTIONS[iid]||[]).length > 0; });
 }
-function candidates(meal, prods){ return DEFAULT_RECIPES.filter(r=>r.t.includes(meal) && recipeOk(r, prods)); }
+function candidates(meal){ return RECIPES.filter(r=>r.t.includes(meal) && recipeOk(r)); }
+function half(slot){ return S.settings.split && slot.d >= Math.ceil(S.settings.days/2) ? 2 : 1; }
+function isFresh(ingId){ const o = OPTIONS[ingId]; return o && o[0] && o[0].cat === "Frutas y verduras"; }
 
-function needs(plan){
+function needs(plan){ // clave: ingrediente o ingrediente#2 (segunda compra de frescos)
   const n = {}; const ppl = S.settings.people;
   for(const s of plan){ const r = R[s.r]; if(!r) continue;
-    for(const [pid,q] of r.i){ n[pid] = (n[pid]||0) + q*ppl; } }
+    for(const [iid,q] of r.i){ const k = (isFresh(iid) && half(s)===2) ? iid+"#2" : iid; n[k] = (n[k]||0) + q*ppl; } }
   return n;
 }
-function costOf(plan, prods){
+function costOf(plan){
   const n = needs(plan); let total = 0; const lines = [];
-  for(const pid in n){ const p = prods[pid]; if(!p) continue;
-    const packs = Math.max(1, Math.ceil(n[pid]/p.size - 1e-9));
-    const line = packs*p.price;
-    const counts = (!p.basic || S.buyBasic[pid]) && !S.have[pid];
+  for(const k in n){ const iid = k.split("#")[0]; const ing = ING[iid]; const p = pickProduct(iid, n[k]); if(!p) continue;
+    const packs = Math.max(1, Math.ceil(n[k]/p.size - 1e-9)); const price = priceOf(p); const line = packs*price;
+    const counts = (!ing.basic || S.buyBasic[iid]) && !S.have[k];
     if(counts) total += line;
-    lines.push({p, need:n[pid], packs, line, counts});
+    lines.push({key:k, ing, p, need:n[k], packs, price, line, counts, second:k.endsWith("#2")});
   }
   return {total, lines};
 }
-function score(plan, prods){
-  const {total} = costOf(plan, prods);
-  const budget = S.settings.budget, maxRep = S.settings.maxRep;
-  const count = {}; let rep=0, overLim=0, consec=0;
+function score(plan){
+  const {total} = costOf(plan); const budget = S.settings.budget, maxRep = S.settings.maxRep;
+  const count = {}; let rep=0, overLim=0, consec=0, lateFresh=0;
+  const lastDay = S.settings.days - 1;
   plan.forEach((s,i)=>{ if(!s.r) return; count[s.r]=(count[s.r]||0)+1;
-    const prev = plan[i-1]; if(prev && prev.r===s.r) consec++; });
+    const prev = plan[i-1]; if(prev && prev.r===s.r) consec++;
+    // sin compra a mitad: platos con verdura delicada mejor en la primera semana
+    if(!S.settings.split && R[s.r].f && s.d > 7) lateFresh += (s.d - 7);
+  });
   for(const k in count){ rep += Math.max(0,count[k]-1); overLim += Math.max(0,count[k]-maxRep); }
-  return Math.max(0,total-budget)*4 + overLim*1e6 + rep*2500 + consec*6000 + total*0.05;
+  return Math.max(0,total-budget)*4 + overLim*1e6 + rep*1500 + consec*6000 + lateFresh*900 + total*0.05;
 }
-function slotsTemplate(){
-  const m = S.settings.meals; const out=[];
-  for(let d=0; d<7; d++) for(const k of ["D","A","C"]) if(m[k]) out.push({d, m:k, r:null, lock:false});
-  return out;
-}
-function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function slotsTemplate(){ const m=S.settings.meals, out=[];
+  for(let d=0; d<S.settings.days; d++) for(const k of ["D","A","C"]) if(m[k]) out.push({d, m:k, r:null, lock:false});
+  return out; }
+const pick = a => a[Math.floor(Math.random()*a.length)];
 function optimize(plan){
-  const prods = P();
-  const cands = {D:candidates("D",prods), A:candidates("A",prods), C:candidates("C",prods)};
-  let best = null, bestScore = Infinity;
-  for(let restart=0; restart<6; restart++){
-    let cur = plan.map(s=> s.lock && s.r ? {...s} : {...s, r: cands[s.m].length ? pick(cands[s.m]).id : null});
-    let cs = score(cur, prods);
-    for(let it=0; it<900; it++){
-      const free = cur.map((s,i)=>i).filter(i=>!cur[i].lock && cands[cur[i].m].length>1);
-      if(!free.length) break;
-      const i = pick(free); const old = cur[i].r;
-      cur[i].r = pick(cands[cur[i].m]).id;
-      const ns = score(cur, prods);
-      if(ns <= cs) cs = ns; else cur[i].r = old;
+  const c = {D:candidates("D"), A:candidates("A"), C:candidates("C")};
+  let best=null, bestScore=Infinity;
+  for(let restart=0; restart<5; restart++){
+    const cur = plan.map(s=> s.lock && s.r ? {...s} : {...s, r: c[s.m].length ? pick(c[s.m]).id : null});
+    let cs = score(cur);
+    const free = cur.map((s,i)=>i).filter(i=>!cur[i].lock && c[cur[i].m].length>1);
+    for(let it=0; it<900 && free.length; it++){
+      const i = pick(free), old = cur[i].r; cur[i].r = pick(c[cur[i].m]).id;
+      const ns = score(cur); if(ns <= cs) cs = ns; else cur[i].r = old;
     }
-    if(cs < bestScore){ bestScore = cs; best = cur; }
+    if(cs < bestScore){ bestScore=cs; best=cur; }
   }
   return best;
 }
-function swapSlot(i){
-  const prods = P(); const s = S.plan[i];
-  const opts = candidates(s.m, prods).filter(r=>r.id!==s.r);
-  if(!opts.length){ toast("No hay otra receta para esta comida"); return; }
-  const scored = opts.map(r=>{ const tp = S.plan.map(x=>({...x})); tp[i].r = r.id; return [score(tp,prods), r.id]; }).sort((a,b)=>a[0]-b[0]);
-  const top = scored.slice(0, Math.min(3, scored.length));
-  S.plan[i].r = pick(top)[1];
-  save(); render();
-}
 function regenerate(keepLocks){
   const tpl = slotsTemplate();
-  if(keepLocks){ for(const s of tpl){ const old = S.plan.find(x=>x.d===s.d && x.m===s.m && x.lock); if(old){ s.r = old.r; s.lock = true; } } }
-  S.plan = optimize(tpl);
-  S.checked = {}; S.createdAt = new Date().toISOString();
-  save(); render();
+  if(keepLocks) for(const s of tpl){ const o = S.plan.find(x=>x.d===s.d && x.m===s.m && x.lock); if(o){ s.r=o.r; s.lock=true; } }
+  S.plan = optimize(tpl); S.checked = {}; S.createdAt = new Date().toISOString(); save(); render();
 }
-function perPlate(r, prods){ // costo aproximado por persona, sin redondear empaques
-  return r.i.reduce((a,[pid,q])=>{ const p=prods[pid]; return p && !p.basic ? a + q*p.price/p.size : a; },0);
+function swapSlot(i){
+  const s = S.plan[i]; const opts = candidates(s.m).filter(r=>r.id!==s.r);
+  if(!opts.length){ toast("No hay otra receta para esta comida"); return; }
+  const scored = opts.map(r=>{ const tp=S.plan.map(x=>({...x})); tp[i].r=r.id; return [score(tp), r.id]; }).sort((a,b)=>a[0]-b[0]);
+  S.plan[i].r = pick(scored.slice(0, Math.min(3, scored.length)))[1]; save(); render();
 }
+function perPlate(r){ return r.i.reduce((a,[iid,q])=>{ const ing=ING[iid]; const o=OPTIONS[iid]; if(!o||!o.length||ing.basic) return a;
+  const p = (S.choice[iid] && o.find(x=>x.id===S.choice[iid])) || o[0]; return a + q*priceOf(p)/p.size; }, 0); }
 
 /* ---------- Formato ---------- */
 function fmtQty(q, unit){
@@ -469,9 +456,12 @@ function fmtQty(q, unit){
   if(q>=1000) return (q/1000).toLocaleString("es-CO",{maximumFractionDigits:1})+(unit==="g"?" kg":" L");
   return Math.round(q)+" "+unit;
 }
-function fmtPack(p){ return p.unit==="und" ? (p.size===1?"1 und":p.size+" und") : fmtQty(p.size,p.unit); }
-function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function parseMoney(v){ const n = parseInt(String(v).replace(/[^\d]/g,""),10); return isNaN(n)?null:n; }
+const perUnit = p => p.unit==="und" ? money(priceOf(p))+" c/u" : money(priceOf(p)/p.size*1000)+(p.unit==="g"?"/kg":"/L");
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const parseMoney = v => { const n = parseInt(String(v).replace(/[^\d]/g,""),10); return isNaN(n)?null:n; };
+function dayDate(d){ const x = new Date(S.settings.start+"T00:00:00"); x.setDate(x.getDate()+d); return x; }
+const dayName = d => dayDate(d).toLocaleDateString("es-CO",{weekday:"long", day:"numeric", month:"short"});
+const ago = iso => { const h = (Date.now()-new Date(iso))/36e5; return h<1?"hace menos de 1 hora":h<48?`hace ${Math.round(h)} horas`:`hace ${Math.round(h/24)} días`; };
 
 /* ---------- Render ---------- */
 const $ = s => document.querySelector(s);
@@ -479,174 +469,173 @@ const ICON_SWAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
 function render(){
-  const prods = P(); const {total, lines} = costOf(S.plan, prods);
-  const budget = S.settings.budget;
+  if(!CATALOG) return;
+  const {total, lines} = costOf(S.plan); const budget = S.settings.budget;
   $("#totalLabel").textContent = money(total);
   $("#budgetLabel").textContent = "de " + money(budget);
-  const pct = budget ? Math.min(100, total/budget*100) : 0;
   $("#bar").classList.toggle("over", total>budget);
-  $("#bar").firstElementChild.style.width = pct+"%";
+  $("#bar").firstElementChild.style.width = (budget ? Math.min(100,total/budget*100) : 0)+"%";
   const chip = $("#statusChip");
-  if(total>budget){ chip.className="chip bad"; chip.textContent = "Te pasas por "+money(total-budget); }
-  else if(total>budget*0.95){ chip.className="chip warn"; chip.textContent = "Justo: sobran "+money(budget-total); }
-  else { chip.className="chip"; chip.textContent = "Sobran "+money(budget-total); }
-  const created = S.createdAt ? new Date(S.createdAt) : new Date();
-  $("#weekLabel").textContent = "Semana del " + created.toLocaleDateString("es-CO",{day:"numeric",month:"short"}) + " · " + S.settings.people + (S.settings.people>1?" pers.":" pers.");
+  if(total>budget){ chip.className="chip bad"; chip.textContent="Te pasas por "+money(total-budget); }
+  else if(total>budget*.95){ chip.className="chip warn"; chip.textContent="Justo: sobran "+money(budget-total); }
+  else { chip.className="chip"; chip.textContent="Sobran "+money(budget-total); }
+  const end = dayDate(S.settings.days-1);
+  $("#periodLabel").textContent = dayDate(0).toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" al "+end.toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" · "+S.settings.people+" pers.";
 
   // Menú
   const days = $("#days"); days.innerHTML = "";
-  if(!S.plan.length){ days.innerHTML = '<div class="card">Elige al menos una comida en Ajustes.</div>'; }
-  for(let d=0; d<7; d++){
-    const slots = S.plan.map((s,i)=>[s,i]).filter(([s])=>s.d===d);
-    if(!slots.length) continue;
+  if(!S.plan.length) days.innerHTML = '<div class="card">Elige al menos una comida en Ajustes.</div>';
+  const mid = Math.ceil(S.settings.days/2);
+  for(let d=0; d<S.settings.days; d++){
+    const slots = S.plan.map((s,i)=>[s,i]).filter(([s])=>s.d===d); if(!slots.length) continue;
+    if(S.settings.split && d===mid){ const n=document.createElement("div"); n.className="notice"; n.textContent="Hoy toca la segunda compra de frutas y verduras."; days.appendChild(n); }
     const card = document.createElement("div"); card.className="card day";
-    card.innerHTML = `<h3>${DAYS[d]}</h3>` + slots.map(([s,i])=>{
-      const r = R[s.r];
-      return `<div class="meal">
-        <div class="meal-label">${MEALS[s.m]}</div>
-        <div class="meal-name">${r ? `<button class="recipe-open" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small num">≈ ${money(perPlate(r,prods))} por plato</span></button>` : '<b>Sin opciones</b><span class="small">Revisa lo que excluiste</span>'}</div>
-        <div class="meal-actions">
-          <button class="icon-btn" data-lock="${i}" aria-pressed="${s.lock}" aria-label="${s.lock?"Soltar":"Fijar"} ${r?esc(r.n):""}">${ICON_LOCK}</button>
-          <button class="icon-btn" data-swap="${i}" aria-label="Cambiar ${r?esc(r.n):"plato"}" ${s.lock?"disabled":""}>${ICON_SWAP}</button>
-        </div></div>`;
-    }).join("");
+    card.innerHTML = `<h3 style="text-transform:capitalize">${dayName(d)}</h3>` + slots.map(([s,i])=>{ const r=R[s.r];
+      return `<div class="meal"><div class="meal-label">${MEALS[s.m]}</div>
+        <div>${r?`<button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted num">≈ ${money(perPlate(r))} por plato</span></button>`:'<b>Sin opciones</b><span class="small muted">Revisa lo que excluiste</span>'}</div>
+        <div class="meal-actions"><button class="icon-btn" data-lock="${i}" aria-pressed="${s.lock}" aria-label="${s.lock?"Soltar":"Fijar"} ${r?esc(r.n):""}">${ICON_LOCK}</button>
+        <button class="icon-btn" data-swap="${i}" aria-label="Cambiar ${r?esc(r.n):"plato"}" ${s.lock?"disabled":""}>${ICON_SWAP}</button></div></div>`; }).join("");
     days.appendChild(card);
   }
 
   // Lista
-  const groups = {}; let cart = 0;
-  const basics = [];
+  let cart = 0; const groups = {};
   for(const l of lines){
-    if(l.p.basic){ basics.push(l); }
-    else (groups[l.p.sec] = groups[l.p.sec] || []).push(l);
-    if(l.counts && S.checked[l.p.id]) cart += l.line;
+    const g = l.ing.basic ? "Básicos (revisa si te faltan)" : l.second ? "Segunda compra: frutas y verduras" : l.p.cat;
+    (groups[g]=groups[g]||[]).push(l); if(l.counts && S.checked[l.key]) cart += l.line;
   }
   $("#cartTotal").textContent = money(cart);
+  $("#freshNote").hidden = S.settings.split || S.settings.days <= 8;
+  $("#freshNote").textContent = "Es una compra para "+S.settings.days+" días: congela las carnes en porciones el mismo día. Los platos con ensalada o aguacate van en la primera semana.";
+  const order = ["Frutas y verduras","Pollo, carne y pescado","Lácteos y huevos","Despensa","Panadería","Carnes frías","Segunda compra: frutas y verduras","Básicos (revisa si te faltan)"];
   const lg = $("#listGroups"); lg.innerHTML = "";
-  const order = [...new Set(DEFAULT_PRODUCTS.map(p=>p.sec))];
-  const secs = Object.keys(groups).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
-  const itemHTML = (l, basic) => {
-    const id = l.p.id, done = !!S.checked[id], have = !!S.have[id];
-    return `<div class="item ${done?"done":""} ${have||(basic&&!S.buyBasic[id])?"have":""}">
-      <input type="checkbox" id="ck-${id}" data-check="${id}" ${done?"checked":""} aria-label="Ya en el carrito: ${esc(l.p.n)}">
-      <label class="item-name" for="ck-${id}"><b>${esc(l.p.n)}</b><br><span class="small muted num">${l.packs} × ${fmtPack(l.p)} · usas ${fmtQty(l.need,l.p.unit)}</span><br>
-        ${basic ? `<button class="link-btn" data-basic="${id}">${S.buyBasic[id]?"Ya no lo compro":"Comprar esta semana"}</button>`
-                : `<button class="link-btn" data-have="${id}">${have?"Lo necesito":"Ya lo tengo"}</button>`}</label>
-      <div class="item-right">
-        <input class="price-in" type="text" inputmode="numeric" id="pr-${id}" data-price="${id}" value="${l.p.price.toLocaleString("es-CO")}" aria-label="Precio por empaque de ${esc(l.p.n)}">
-        <span class="small num ${l.counts?"":"muted"}">${l.counts?money(l.line):"no suma"}</span>
-      </div></div>`;
-  };
-  for(const sec of secs){
+  for(const g of Object.keys(groups).sort((a,b)=>order.indexOf(a)-order.indexOf(b))){
     const box = document.createElement("div");
-    box.innerHTML = `<div class="sec-title">${esc(sec)}</div><div class="card" style="margin-top:8px">${groups[sec].map(l=>itemHTML(l,false)).join("")}</div>`;
+    box.innerHTML = `<div class="sec-title">${esc(g)}</div><div class="card">${groups[g].sort((a,b)=>a.ing.n.localeCompare(b.ing.n)).map(itemHTML).join("")}</div>`;
     lg.appendChild(box);
   }
-  if(basics.length){
-    const box = document.createElement("div");
-    box.innerHTML = `<div class="sec-title">Básicos (revisa si te faltan)</div><div class="card" style="margin-top:8px">${basics.map(l=>itemHTML(l,true)).join("")}</div>`;
-    lg.appendChild(box);
-  }
+
+  // Marcas
+  $("#catalogInfo").textContent = `Precios de la web de D1 (d1.com.co), actualizados ${ago(CATALOG.updated)} · ${CATALOG.items.length} productos. Por defecto la app elige la marca y el tamaño que te salen más baratos para lo que necesitas; aquí puedes fijar tu marca.`;
+  renderIngredients();
 
   // Recetas
-  $("#recipeList").innerHTML = DEFAULT_RECIPES.map(r=>{
-    const on = !S.offRecipes.includes(r.id); const ok = recipeOk({...r, id:"__"}, prods);
-    return `<div class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between">
-      <button class="recipe-open" data-recipe="${r.id}" style="min-width:0"><b>${esc(r.n)}</b><br><span class="small muted">${r.t.split("").map(k=>MEALS[k]).join(" · ")} · ≈ ${money(perPlate(r,prods))} por plato${ok?"":" · tiene algo que no comes"}</span></button>
-      <label class="toggle"><input type="checkbox" data-rec="${r.id}" ${on?"checked":""}> En menú</label></div>`;
-  }).join("");
-
-  // Precios
-  $("#priceRows").innerHTML = S.products.map(p=>`<tr>
-    <td>${esc(p.n)}<br><span class="small muted">${esc(p.sec)}</span></td>
-    <td><input type="text" class="sz" inputmode="decimal" data-size="${p.id}" value="${p.size}" aria-label="Tamaño de ${esc(p.n)}"> <span class="small">${p.unit}</span></td>
-    <td><input type="text" inputmode="numeric" data-price="${p.id}" value="${p.price.toLocaleString("es-CO")}" aria-label="Precio de ${esc(p.n)}"></td>
-    <td><input type="checkbox" data-isbasic="${p.id}" ${p.basic?"checked":""} aria-label="${esc(p.n)} es básico"></td>
-    <td><input type="checkbox" data-excl="${p.id}" ${S.excluded.includes(p.id)?"checked":""} aria-label="No como ${esc(p.n)}"></td></tr>`).join("");
-  $("#pricesUpdated").textContent = S.pricesUpdated ? "Último precio cambiado: " + new Date(S.pricesUpdated).toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"}) : "Aún no has corregido ningún precio: todos son estimados.";
+  $("#recipeList").innerHTML = RECIPES.map(r=>{ const on=!S.offRecipes.includes(r.id), ok=recipeOk(r,true);
+    return `<div class="card top-row" style="align-items:center"><button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted">${r.t.split("").map(k=>MEALS[k]).join(" · ")} · ≈ ${money(perPlate(r))} por plato${ok?"":" · tiene algo que no comes o que D1 no vende"}</span></button>
+      <label class="toggle"><input type="checkbox" data-rec="${r.id}" ${on?"checked":""}> En menú</label></div>`; }).join("");
 
   // Ajustes
   $("#sBudget").value = S.settings.budget.toLocaleString("es-CO");
-  $("#sPeople").value = String(S.settings.people);
-  $("#mD").checked = S.settings.meals.D; $("#mA").checked = S.settings.meals.A; $("#mC").checked = S.settings.meals.C;
-  $("#sRep").value = String(S.settings.maxRep);
+  $("#sPeople").value = String(S.settings.people); $("#sStart").value = S.settings.start; $("#sDays").value = String(S.settings.days);
+  $("#mD").checked=S.settings.meals.D; $("#mA").checked=S.settings.meals.A; $("#mC").checked=S.settings.meals.C;
+  $("#sRep").value = String(S.settings.maxRep); $("#sSplit").checked = S.settings.split;
   $("#kindChecks").innerHTML = KINDS.map(([k,l])=>`<label class="toggle"><input type="checkbox" data-kind="${k}" ${S.settings.noKinds.includes(k)?"checked":""}> ${l}</label>`).join("");
+}
+function itemHTML(l){
+  const k=l.key, done=!!S.checked[k], have=!!S.have[k], off=!l.counts, sp=S.storePrice[l.p.id];
+  return `<div class="item ${done?"done":""} ${off?"off":""}">
+    <input type="checkbox" id="ck-${k}" data-check="${k}" ${done?"checked":""} aria-label="En el carrito: ${esc(l.p.n)}">
+    <div class="item-name"><div class="brand">${esc(l.p.brand)}</div><label for="ck-${k}"><b>${esc(l.p.n)}</b></label><br>
+      <span class="small muted num">${l.packs} × · usas ${fmtQty(l.need,l.p.unit)} de ${fmtQty(l.packs*l.p.size,l.p.unit)} · ${perUnit(l.p)}</span><br>
+      ${l.ing.basic ? `<button class="link-btn" data-basic="${l.ing.id}">${S.buyBasic[l.ing.id]?"Ya no lo compro":"Me falta, comprarlo"}</button>`
+                    : `<button class="link-btn" data-have="${k}">${have?"Lo necesito":"Ya lo tengo"}</button>`}
+      · <button class="link-btn" data-brand="${l.ing.id}">Otra marca</button></div>
+    <div class="item-right">
+      <input class="price-in ${sp?"fixed":""}" type="text" inputmode="numeric" data-price="${l.p.id}" value="${l.price.toLocaleString("es-CO")}" aria-label="Precio de ${esc(l.p.n)}">
+      ${sp?`<span class="small" style="color:var(--warn)">precio de tienda · web ${money(l.p.price)}</span>`:""}
+      ${l.p.list?`<span class="was">${money(l.p.list)}</span><span class="save">Ahorras ${money((l.p.list-l.p.price)*l.packs)}</span>`:""}
+      <b class="num">${l.counts?money(l.line):"no suma"}</b>
+    </div></div>`;
+}
+function renderIngredients(){
+  const q = ($("#prodSearch").value||"").trim().toLowerCase(); const n = needs(S.plan);
+  $("#ingList").innerHTML = INGREDIENTS.filter(i=>!q || i.n.toLowerCase().includes(q)).map(ing=>{
+    const opts = OPTIONS[ing.id]||[]; const need = (n[ing.id]||0)+(n[ing.id+"#2"]||0);
+    const auto = !S.choice[ing.id]; const chosen = pickProduct(ing.id, Math.max(need, ing.unit==="und" ? 1 : 100));
+    return `<div class="card"><div class="top-row"><h2>${esc(ing.n)}</h2>
+        <label class="toggle"><input type="checkbox" data-excl="${ing.id}" ${S.excluded.includes(ing.id)?"checked":""}> No lo como</label></div>
+      <p class="note">${need?`Esta quincena necesitas ${fmtQty(need,ing.unit)}.`:"No está en el menú actual."} ${opts.length?opts.length+" opciones en D1.":"D1 no lo tiene en la web ahora."}</p>
+      ${opts.length?`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-auto" data-choice="${ing.id}" value="" ${auto?"checked":""}>
+        <label for="ch-${ing.id}-auto"><b>Automático</b><br><span class="small muted">El más barato para lo que necesitas${auto&&chosen?": "+esc(chosen.brand)+" "+fmtQty(chosen.size,chosen.unit):""}</span></label><span></span></div>`:""}
+      ${opts.map(p=>`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-${p.id}" data-choice="${ing.id}" value="${p.id}" ${S.choice[ing.id]===p.id?"checked":""}>
+        <label for="ch-${ing.id}-${p.id}"><span class="brand">${esc(p.brand)}</span><br>${esc(p.n)}<br><span class="small muted num">${perUnit(p)}${S.storePrice[p.id]?" · precio de tienda":""}</span></label>
+        <span class="num" style="text-align:right">${p.list?`<span class="was">${money(p.list)}</span><br>`:""}<b>${money(priceOf(p))}</b></span></div>`).join("")}
+    </div>`; }).join("");
 }
 
 /* ---------- Interacción ---------- */
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, 2200); }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2400); }
 function showView(v){
-  document.querySelectorAll(".view").forEach(x=>x.hidden = x.id !== "view-"+v);
+  document.querySelectorAll(".view").forEach(x=>x.hidden = x.id!=="view-"+v);
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.view===v));
   if(v==="settings") $("#backup").value = JSON.stringify(S);
   window.scrollTo(0,0);
 }
 document.querySelector(".tabs").addEventListener("click", e=>{ const b=e.target.closest("button[data-view]"); if(b) showView(b.dataset.view); });
-
 function openRecipe(id){
-  const r = R[id]; const prods = P(); const ppl = S.settings.people;
-  $("#sheetBody").innerHTML = `<h2>${esc(r.n)}</h2>
-    <div class="small muted">Para ${ppl} ${ppl>1?"personas":"persona"} · ≈ ${money(perPlate(r,prods)*ppl)} en ingredientes</div>
-    <ul>${r.i.map(([pid,q])=>`<li>${esc(prods[pid]?.n||pid)}: ${fmtQty(q*ppl, prods[pid]?.unit||"g")}</li>`).join("")}</ul>
-    <p style="margin:0">${esc(r.p)}</p>
-    <button class="btn" id="closeSheet">Cerrar</button>`;
-  $("#sheet").hidden = false; $("#closeSheet").focus();
+  const r=R[id], ppl=S.settings.people;
+  $("#sheetBody").innerHTML = `<h2>${esc(r.n)}</h2><div class="small muted">Para ${ppl} ${ppl>1?"personas":"persona"} · ≈ ${money(perPlate(r)*ppl)} en ingredientes</div>
+    <ul>${r.i.map(([iid,q])=>`<li>${esc(ING[iid].n)}: ${fmtQty(q*ppl, ING[iid].unit)}</li>`).join("")}</ul>
+    <p style="margin:0">${esc(r.p)}</p><button class="btn" id="closeSheet">Cerrar</button>`;
+  $("#sheet").hidden=false; $("#closeSheet").focus();
 }
-$("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet" || e.target.id==="closeSheet") $("#sheet").hidden = true; });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden = true; });
-
+$("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet"||e.target.id==="closeSheet") $("#sheet").hidden=true; });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden=true; });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic]"); if(!t) return;
-  if(t.dataset.swap) swapSlot(+t.dataset.swap);
-  else if(t.dataset.lock){ const s=S.plan[+t.dataset.lock]; s.lock=!s.lock; save(); render(); }
-  else if(t.dataset.recipe) openRecipe(t.dataset.recipe);
-  else if(t.dataset.have){ e.preventDefault(); const id=t.dataset.have; S.have[id]=!S.have[id]; save(); render(); }
-  else if(t.dataset.basic){ e.preventDefault(); const id=t.dataset.basic; S.buyBasic[id]=!S.buyBasic[id]; save(); render(); }
+  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand]"); if(!t) return;
+  const d = t.dataset;
+  if(d.swap) swapSlot(+d.swap);
+  else if(d.lock){ const s=S.plan[+d.lock]; s.lock=!s.lock; save(); render(); }
+  else if(d.recipe) openRecipe(d.recipe);
+  else if(d.have){ S.have[d.have]=!S.have[d.have]; save(); render(); }
+  else if(d.basic){ S.buyBasic[d.basic]=!S.buyBasic[d.basic]; save(); render(); }
+  else if(d.brand){ showView("products"); $("#prodSearch").value = ING[d.brand].n; renderIngredients(); }
 });
+$("#prodSearch").addEventListener("input", renderIngredients);
 document.addEventListener("change", e=>{
-  const t = e.target; const d = t.dataset;
-  if(d.check){ S.checked[d.check] = t.checked; }
-  else if(d.price){ const v = parseMoney(t.value); const p = S.products.find(x=>x.id===d.price);
-    if(v && p){ if(v!==p.price){ p.price = v; S.pricesUpdated = new Date().toISOString(); toast("Precio de "+p.n+" guardado"); } } }
-  else if(d.size){ const v = parseFloat(String(t.value).replace(",",".")); const p = S.products.find(x=>x.id===d.size); if(v>0 && p) p.size = v; }
-  else if(d.isbasic){ const p = S.products.find(x=>x.id===d.isbasic); if(p) p.basic = t.checked; }
-  else if(d.excl){ S.excluded = t.checked ? [...new Set([...S.excluded, d.excl])] : S.excluded.filter(x=>x!==d.excl); }
-  else if(d.rec){ S.offRecipes = t.checked ? S.offRecipes.filter(x=>x!==d.rec) : [...new Set([...S.offRecipes, d.rec])]; }
-  else if(d.kind){ S.settings.noKinds = t.checked ? [...new Set([...S.settings.noKinds, d.kind])] : S.settings.noKinds.filter(x=>x!==d.kind); }
-  else if(t.id==="sBudget"){ const v=parseMoney(t.value); if(v) S.settings.budget=v; }
-  else if(t.id==="sPeople"){ S.settings.people = +t.value; }
-  else if(t.id==="sRep"){ S.settings.maxRep = +t.value; }
-  else if(["mD","mA","mC"].includes(t.id)){ S.settings.meals[t.id[1]] = t.checked; save(); regenerate(true); return; }
+  const t=e.target, d=t.dataset, st=S.settings;
+  if(d.check){ S.checked[d.check]=t.checked; }
+  else if(d.price){ const v=parseMoney(t.value); const p=CATALOG.items.find(x=>x.id===d.price);
+    if(p && v){ if(v===p.price){ delete S.storePrice[p.id]; toast("Volviste al precio de la web"); } else { S.storePrice[p.id]={price:v, date:new Date().toISOString()}; toast("Precio de tienda guardado"); } buildOptions(); } }
+  else if(d.choice!==undefined && t.type==="radio"){ if(t.value) S.choice[d.choice]=t.value; else delete S.choice[d.choice]; toast("Marca guardada"); }
+  else if(d.excl){ S.excluded = t.checked ? [...new Set([...S.excluded,d.excl])] : S.excluded.filter(x=>x!==d.excl); }
+  else if(d.rec){ S.offRecipes = t.checked ? S.offRecipes.filter(x=>x!==d.rec) : [...new Set([...S.offRecipes,d.rec])]; }
+  else if(d.kind){ st.noKinds = t.checked ? [...new Set([...st.noKinds,d.kind])] : st.noKinds.filter(x=>x!==d.kind); }
+  else if(t.id==="sBudget"){ const v=parseMoney(t.value); if(v) st.budget=v; }
+  else if(t.id==="sPeople"){ st.people=+t.value; }
+  else if(t.id==="sRep"){ st.maxRep=+t.value; }
+  else if(t.id==="sStart"){ if(t.value) st.start=t.value; }
+  else if(t.id==="sSplit"){ st.split=t.checked; }
+  else if(t.id==="sDays" || ["mD","mA","mC"].includes(t.id)){ if(t.id==="sDays") st.days=+t.value; else st.meals[t.id[1]]=t.checked; save(); regenerate(true); return; }
   else return;
   save();
-  // si algo del menú quedó inválido (exclusiones), rearmar respetando fijados
-  if(d.excl || d.rec || d.kind){ const prods=P(); if(S.plan.some(s=>s.r && !recipeOk(R[s.r],prods))){ S.plan.forEach(s=>{ if(s.r && !recipeOk(R[s.r],prods)) s.lock=false; }); regenerate(true); toast("Ajusté el menú"); return; } }
+  if(d.excl || d.rec || d.kind){ if(S.plan.some(s=>s.r && !recipeOk(R[s.r]))){ S.plan.forEach(s=>{ if(s.r && !recipeOk(R[s.r])) s.lock=false; }); regenerate(true); toast("Ajusté el menú"); return; } }
   render();
 });
-
-$("#regen").addEventListener("click", ()=>{ regenerate(true); toast("Semana nueva lista"); });
+$("#regen").addEventListener("click", ()=>{ regenerate(true); toast("Menú nuevo listo"); });
 $("#copyList").addEventListener("click", async ()=>{
-  const {lines} = costOf(S.plan, P());
-  const txt = "Mercado Ara\n" + lines.filter(l=>l.counts).sort((a,b)=>a.p.sec.localeCompare(b.p.sec))
-    .map(l=>`- ${l.p.n}: ${l.packs} × ${fmtPack(l.p)} (${money(l.line)})`).join("\n") + "\nTotal: " + money(costOf(S.plan,P()).total);
-  try { await navigator.clipboard.writeText(txt); toast("Lista copiada"); }
-  catch(e){ $("#backup").value = txt; showView("settings"); $("#backup").value = txt; $("#backup").select(); toast("Selecciona y copia el texto"); }
+  const {lines,total} = costOf(S.plan);
+  const txt = "Mercado D1\n" + lines.filter(l=>l.counts).map(l=>`- ${l.packs} × ${l.p.n} (${money(l.line)})${l.second?" [2ª compra]":""}`).join("\n") + "\nTotal: "+money(total);
+  try { await navigator.clipboard.writeText(txt); toast("Lista copiada"); } catch(e){ showView("settings"); $("#backup").value=txt; $("#backup").select(); toast("Selecciona y copia el texto"); }
 });
-$("#copyBackup").addEventListener("click", async ()=>{
-  const ta=$("#backup"); ta.value = JSON.stringify(S);
-  try { await navigator.clipboard.writeText(ta.value); toast("Datos copiados"); } catch(e){ ta.select(); toast("Selecciona y copia el texto"); }
-});
-$("#loadBackup").addEventListener("click", ()=>{
-  try { const s = JSON.parse($("#backup").value); if(!s || !s.products) throw 0;
-    localStorage.setItem(KEY, JSON.stringify(s)); S = load(); render(); toast("Copia cargada"); }
-  catch(e){ toast("Ese texto no es una copia válida"); }
-});
+$("#copyBackup").addEventListener("click", async ()=>{ const ta=$("#backup"); ta.value=JSON.stringify(S);
+  try { await navigator.clipboard.writeText(ta.value); toast("Datos copiados"); } catch(e){ ta.select(); toast("Selecciona y copia el texto"); } });
+$("#loadBackup").addEventListener("click", ()=>{ try { const s=JSON.parse($("#backup").value); if(!s||!s.settings) throw 0;
+  localStorage.setItem(KEY, JSON.stringify(s)); S=load(); buildOptions(); render(); toast("Copia cargada"); } catch(e){ toast("Ese texto no es una copia válida"); } });
 $("#resetAll").addEventListener("click", ()=>{ $("#resetConfirm").hidden=false; });
 $("#resetNo").addEventListener("click", ()=>{ $("#resetConfirm").hidden=true; });
-$("#resetYes").addEventListener("click", ()=>{ try{localStorage.removeItem(KEY);}catch(e){} S = defaults(); $("#resetConfirm").hidden=true; regenerate(false); showView("menu"); toast("Empezaste de cero"); });
+$("#resetYes").addEventListener("click", ()=>{ try{localStorage.removeItem(KEY);}catch(e){} S=defaults(); $("#resetConfirm").hidden=true; buildOptions(); regenerate(false); showView("menu"); });
 
-// Arranque
-if(!S.plan.length) regenerate(false); else render();
+/* ---------- Arranque: carga los precios de D1 ---------- */
+fetch("data/d1.json", {cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(data=>{
+  CATALOG = data; buildOptions();
+  const missing = INGREDIENTS.filter(i=>!OPTIONS[i.id].length).map(i=>i.n);
+  if(missing.length){ $("#loadError").hidden=false; $("#loadError").textContent = "D1 no tiene en la web ahora: "+missing.join(", ")+". Las recetas que los llevan quedan fuera del menú."; }
+  if((Date.now()-new Date(data.updated))/864e5 > 3){ $("#loadError").hidden=false; $("#loadError").textContent += " Los precios tienen más de 3 días."; }
+  if(!S.plan.length || S.plan.some(s=>s.r && !R[s.r])) regenerate(false); else render();
+}).catch(()=>{
+  $("#loadError").hidden=false; $("#loadError").textContent = "No pude cargar los precios de D1 (data/d1.json). Abre la app desde su dirección web, no como archivo.";
+});
 </script>
 </body>
 </html>
