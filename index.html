@@ -365,8 +365,9 @@ const RECIPES = [
   // Desayunos (y comida liviana)
   {id:"arepaquesito", n:"Arepa con quesito y chocolate", t:"DC", i:[["arepa",100],["queso",50],["chocolate",20],["leche",200],["margarina",5]],
    p:"Asa la arepa con un poquito de mantequilla y sírvela con quesito. Chocolate: disuelve la pastilla en leche caliente y bate con molinillo."},
-  {id:"calentado", n:"Calentado con huevo y arepa", t:"DC", i:[["frijol",50],["arroz",50],["huevo",1],["arepa",100],["cafe",10],["leche",150],...B],
-   p:"Calienta en sartén los frijoles y el arroz que sobraron (o prepáralos), con un poco de hogao. Con huevo frito, arepa y café con leche."},
+  // after: solo va si uno de estos platos se hizo antes (hasta "within" días); sus frijoles y arroz se cocinan de más ese día.
+  {id:"calentado", n:"Calentado con huevo y arepa", t:"DC", after:["frijolesgarra","bandeja","frijoleschicharron"], within:2, i:[["frijol",50],["arroz",50],["huevo",1],["arepa",100],["cafe",10],["leche",150],...B],
+   p:"Se hace con los frijoles y el arroz que sobraron (el día de los frijoles cocina una porción extra; la cantidad ya está sumada en la lista). Caliéntalos en sartén con un poco de hogao. Con huevo frito, arepa y café con leche."},
   {id:"pericoarepa", n:"Huevos pericos con arepa", t:"DC", i:[["huevo",2],["arepa",100],["tomate",40],["larga",15],["cafe",10],["leche",150],["sal",1],["aceite",5]],
    p:"Sofríe tomate y cebolla larga, agrega los huevos batidos y revuelve. Con arepa asada y café con leche."},
   {id:"aguapanela", n:"Aguapanela con quesito y arepa", t:"DC", i:[["panela",40],["queso",50],["arepa",100],["limon",10]],
@@ -587,9 +588,27 @@ function costOf(plan){
   }
   return {total, lines};
 }
+// Platos que se hacen con lo que sobró de otro (calentado ← frijoles): índice del plato fuente,
+// -1 si la receta no depende de nada, null si no hay fuente a tiempo.
+function sourceOf(plan, i){
+  const r = R[plan[i].r]; if(!r || !r.after) return -1;
+  for(let j=i-1; j>=0 && plan[j].d >= plan[i].d - r.within; j--) if(r.after.includes(plan[j].r)) return j;
+  return null;
+}
+const depBroken = (plan, i) => sourceOf(plan, i) === null;
+function repairDeps(){ // cambia los platos que se quedaron sin su fuente (si no están fijados)
+  let fixed = 0;
+  S.plan.forEach((s,i)=>{ if(s.lock || !depBroken(S.plan,i)) return;
+    const opts = candidates(s.m).filter(r=>{ const tp=S.plan.map(x=>({...x})); tp[i].r=r.id; return !depBroken(tp,i); });
+    if(!opts.length) return;
+    s.r = opts.map(r=>{ const tp=S.plan.map(x=>({...x})); tp[i].r=r.id; return [score(tp), r.id]; }).sort((a,b)=>a[0]-b[0])[0][1]; fixed++; });
+  return fixed;
+}
 function score(plan){
   const {total} = costOf(plan); const budget = S.settings.budget, maxRep = S.settings.maxRep;
-  const count = {}; let rep=0, overLim=0, consec=0, lateFresh=0;
+  const count = {}; let rep=0, overLim=0, consec=0, lateFresh=0, deps=0;
+  let reuse = 0; // premio por aprovechar sobras (calentado después de frijoles)
+  plan.forEach((s,i)=>{ const src = sourceOf(plan,i); if(src===null) deps++; else if(src>=0) reuse++; });
   const lastDay = S.settings.days - 1;
   plan.forEach((s,i)=>{ if(!s.r) return; count[s.r]=(count[s.r]||0)+1;
     const prev = plan[i-1]; if(prev && prev.r===s.r) consec++;
@@ -597,7 +616,7 @@ function score(plan){
     if(!S.settings.split && R[s.r].f && s.d > 7) lateFresh += (s.d - 7);
   });
   for(const k in count){ rep += Math.max(0,count[k]-1); overLim += Math.max(0,count[k]-maxRep); }
-  return Math.max(0,total-budget)*4 + overLim*1e6 + rep*1500 + consec*6000 + lateFresh*900 + total*0.05;
+  return Math.max(0,total-budget)*4 + overLim*1e6 + deps*1e7 - reuse*2500 + rep*1500 + consec*6000 + lateFresh*900 + total*0.05;
 }
 function slotsTemplate(){ const m=S.settings.meals, out=[];
   for(let d=0; d<S.settings.days; d++) for(const k of ["D","A","C"]) if(m[k]) out.push({d, m:k, r:null, lock:false});
@@ -621,13 +640,16 @@ function optimize(plan){
 function regenerate(keepLocks){
   const tpl = slotsTemplate();
   if(keepLocks) for(const s of tpl){ const o = S.plan.find(x=>x.d===s.d && x.m===s.m && x.lock); if(o){ s.r=o.r; s.lock=true; } }
-  S.plan = optimize(tpl); S.checked = {}; S.createdAt = new Date().toISOString(); save(); render();
+  S.plan = optimize(tpl); repairDeps(); S.checked = {}; S.createdAt = new Date().toISOString(); save(); render();
 }
 function swapSlot(i){
-  const s = S.plan[i]; const opts = candidates(s.m).filter(r=>r.id!==s.r);
+  const s = S.plan[i];
+  const opts = candidates(s.m).filter(r=>{ if(r.id===s.r) return false; const tp=S.plan.map(x=>({...x})); tp[i].r=r.id; return !depBroken(tp,i); });
   if(!opts.length){ toast("No hay otra receta para esta comida"); return; }
   const scored = opts.map(r=>{ const tp=S.plan.map(x=>({...x})); tp[i].r=r.id; return [score(tp), r.id]; }).sort((a,b)=>a[0]-b[0]);
-  S.plan[i].r = pick(scored.slice(0, Math.min(3, scored.length)))[1]; save(); render();
+  S.plan[i].r = pick(scored.slice(0, Math.min(3, scored.length)))[1];
+  if(repairDeps()) toast("Cambié también el calentado: ya no había frijoles antes");
+  save(); render();
 }
 function perPlate(r){ return r.i.reduce((a,[iid,q])=>{ const ing=ING[iid]; const o=OPTIONS[iid]; if(!o||!o.length||ing.basic) return a;
   const p = (S.choice[iid] && o.find(x=>x.id===S.choice[iid])) || o[0]; return a + q*priceOf(p)/p.size; }, 0); }
@@ -674,7 +696,7 @@ function render(){
     const card = document.createElement("div"); card.className="card day";
     card.innerHTML = `<h3 style="text-transform:capitalize">${dayName(d)}</h3>` + slots.map(([s,i])=>{ const r=R[s.r];
       return `<div class="meal"><div class="meal-label">${MEALS[s.m]}</div>
-        <div>${r?`<button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted num">≈ ${money(perPlate(r))} por plato</span></button>`:'<b>Sin opciones</b><span class="small muted">Revisa lo que excluiste</span>'}</div>
+        <div>${r?`<button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted num">≈ ${money(perPlate(r))} por plato</span></button>${leftoverNote(i)}`:'<b>Sin opciones</b><span class="small muted">Revisa lo que excluiste</span>'}</div>
         <div class="meal-actions"><button class="icon-btn" data-lock="${i}" aria-pressed="${s.lock}" aria-label="${s.lock?"Soltar":"Fijar"} ${r?esc(r.n):""}">${ICON_LOCK}</button>
         <button class="icon-btn" data-swap="${i}" aria-label="Cambiar ${r?esc(r.n):"plato"}" ${s.lock?"disabled":""}>${ICON_SWAP}</button></div></div>`; }).join("");
     days.appendChild(card);
@@ -720,6 +742,15 @@ function render(){
   $("#mD").checked=S.settings.meals.D; $("#mA").checked=S.settings.meals.A; $("#mC").checked=S.settings.meals.C;
   $("#sRep").value = String(S.settings.maxRep); $("#sSplit").checked = S.settings.split;
   $("#kindChecks").innerHTML = KINDS.map(([k,l])=>`<label class="toggle"><input type="checkbox" data-kind="${k}" ${S.settings.noKinds.includes(k)?"checked":""}> ${l}</label>`).join("");
+}
+function leftoverNote(i){
+  const src = sourceOf(S.plan, i);
+  const when = j => (S.plan[j].d === S.plan[i].d ? "de hoy" : "del " + dayDate(S.plan[j].d).toLocaleDateString("es-CO",{weekday:"long"})) + " (" + MEALS[S.plan[j].m].toLowerCase() + ")";
+  if(src === null) return `<span class="small" style="color:var(--bad);display:block">Necesita frijoles uno o dos días antes: cámbialo o suelta el candado.</span>`;
+  if(src >= 0) return `<span class="small" style="color:var(--accent);display:block">Con los frijoles y el arroz ${when(src)}.</span>`;
+  const uses = S.plan.map((s,k)=>k).filter(k=>k>i && sourceOf(S.plan,k)===i);
+  if(uses.length) return `<span class="small" style="color:var(--warn);display:block">Cocina porción extra de frijoles y arroz: hay calentado ${uses.map(k=>S.plan[k].d===S.plan[i].d?"esta noche":"el "+dayDate(S.plan[k].d).toLocaleDateString("es-CO",{weekday:"long"})).join(" y ")}.</span>`;
+  return "";
 }
 function secOrder(){
   const saved = (S.settings.secOrder||[]).filter(id=>SEC[id]);
