@@ -152,6 +152,8 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
         <h1 id="t-menu">Menú</h1>
         <button class="btn primary small" id="regen">Armar otro menú</button>
       </div>
+      <div class="field"><span class="lbl">Precios de</span><div class="checks" id="storePickMenu"></div></div>
+      <p class="note" id="storeNote"></p>
       <p class="note">Fija con el candado lo que quieras conservar; “Cambiar” trae otro plato. Toca un plato para ver la receta.</p>
       <div id="days" class="stack"></div>
     </section>
@@ -670,8 +672,11 @@ function swapSlot(i){
   if(repairDeps()) toast("Cambié también el calentado: ya no había frijoles antes");
   save(); render();
 }
-function perPlate(r){ return r.i.reduce((a,[iid,q])=>{ const ing=ING[iid]; const o=OPTIONS[iid]; if(!o||!o.length||ing.basic) return a;
-  const p = (S.choice[iid] && o.find(x=>x.id===S.choice[iid])) || o[0]; return a + q*priceOf(p)/p.size; }, 0); }
+// Costo aproximado de un plato por persona con los precios de la tienda elegida (precio por gramo o unidad, sin redondear empaques).
+function perPlate(r, store){ store = store || curStore();
+  return r.i.reduce((a,[iid,q])=>{ const ing=ING[iid]; const o=OPTIONS[iid]; if(!o||!o.length||ing.basic) return a;
+    const mp = store!=="d1" && manualProduct(store, iid);
+    const p = mp || (S.choice[iid] && o.find(x=>x.id===S.choice[iid])) || o[0]; return a + q*priceOf(p)/p.size; }, 0); }
 
 /* ---------- Formato ---------- */
 function fmtQty(q, unit){
@@ -805,7 +810,11 @@ function cheaperElsewhere(l){ // ¿otra tienda con precio anotado sale más bara
 }
 function renderCompare(){
   const rows = compareStores(); const cur = curStore();
-  $("#storePick").innerHTML = STORES.map(st=>`<button class="btn small ${st.id===cur?"primary":""}" data-store="${st.id}" aria-pressed="${st.id===cur}">${esc(st.n)}</button>`).join("");
+  const pickHTML = STORES.map(st=>`<button class="btn small ${st.id===cur?"primary":""}" data-store="${st.id}" aria-pressed="${st.id===cur}">${esc(st.n)}</button>`).join("");
+  $("#storePick").innerHTML = pickHTML; $("#storePickMenu").innerHTML = pickHTML;
+  if(cur==="d1") $("#storeNote").textContent = "Precios automáticos de la web de D1.";
+  else { const c = costOf(S.plan, cur).lines.filter(l=>l.counts); const n = c.filter(l=>!l.p.fallback).length;
+    $("#storeNote").innerHTML = `Precios de ${STORE_N[cur]}: ${n} de ${c.length} productos de este menú tienen precio anotado; el resto se cuenta con el de D1. <button class="link-btn" data-refit="1">Ajustar el menú a ${STORE_N[cur]}</button>`; }
   $("#t-list").textContent = "Lista para " + STORE_N[cur];
   $("#compareRows").innerHTML = rows.map(r=>{
     if(r.id==="d1") return `<div class="opt" style="grid-template-columns:1fr auto"><span><b>D1</b><br><span class="small muted">${r.note}</span></span><b class="num">${money(r.total)}</b></div>`;
@@ -879,9 +888,11 @@ function openRecipe(id){
 $("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet"||e.target.id==="closeSheet") $("#sheet").hidden=true; });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden=true; });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days]"); if(!t) return;
+  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit]"); if(!t) return;
   const d = t.dataset;
-  if(d.store){ S.settings.store = d.store; S.checked = {}; save(); render(); return; }
+  if(d.store){ if(d.store===curStore()) return; S.settings.store = d.store; S.checked = {}; save(); render();
+    toast(`Precios de ${STORE_N[d.store]}. El menú sigue igual para que compares${d.store==="d1"?"":"; puedes ajustarlo a esta tienda"}.`); return; }
+  if(d.refit){ regenerate(true); toast("Menú ajustado a los precios de "+STORE_N[curStore()]); return; }
   if(d.days){ S.settings.days = +d.days; save(); regenerate(true); toast("Menú de "+d.days+(d.days==="1"?" día":" días")); return; }
   if(d.move){
     if(d.move==="reset") delete S.settings.secOrder;
