@@ -7,6 +7,8 @@
 export const PETS = /\b(para (perros?|gatos?|mascotas?)|perros? (adulto|cachorro)|gatos? (adulto|gatito)|mascotas?|cachorros?|felix|pedigree|donkan|natupet|dog ?chow|cat ?chow|whiskas|ringo|chunky|pro ?plan|agility|filpo|nutrecan|mimaskot|felin[oa]?)\b/i;
 // Gramos aproximados de una unidad, para usar productos vendidos por kilo en ingredientes que la receta cuenta por unidad.
 export const GRAMS_PER_UNIT = { aguacate: 250, banano: 150, pimenton: 180, mazorca: 350, ahuyama: 2000 };
+// Al revés: ingredientes que la receta mide en gramos pero algunas tiendas venden por unidad (Carulla: "Cebolla Blanca 1 und").
+export const UNIT_GRAMS = { cebolla: 200, platano: 250, tomate: 120, zanahoria: 120, limon: 60, papa: 200, pimenton: 180, champinon: 250 };
 export const CATS = { fresh: /fruver|fruta|verdura|hortaliza/i, meat: /carne|pollo|pesca|carnicer|aves|res\b|cerdo/i };
 
 export const RULES = {

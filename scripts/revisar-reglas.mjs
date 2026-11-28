@@ -1,12 +1,12 @@
 // Revisa qué productos de cada tienda reconoce cada ingrediente.
 // Uso: node scripts/revisar-reglas.mjs carulla euro jumbo olimpica   (V=1 para ver ejemplos, ING=arroz,huevo para filtrar)
 import { readFileSync, existsSync } from "node:fs";
-import { RULES, PETS, CATS, GRAMS_PER_UNIT } from "./reglas.mjs";
+import { RULES, PETS, CATS, GRAMS_PER_UNIT, UNIT_GRAMS } from "./reglas.mjs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const units = Object.fromEntries([...html.matchAll(/\{id:"([a-z]+)", n:"([^"]+)", unit:"(g|ml|und)"/g)].map(m => [m[1], { n: m[2], unit: m[3] }]));
 export function matches(p, id, unit) {
   const r = RULES[id]; if (!r || !p.avail || !p.size) return false;
-  if (p.unit !== unit && !(unit === "und" && p.unit === "g" && GRAMS_PER_UNIT[id])) return false;
+  if (p.unit !== unit && !(unit === "und" && p.unit === "g" && GRAMS_PER_UNIT[id]) && !(unit === "g" && p.unit === "und" && UNIT_GRAMS[id])) return false;
   if (!r.mc.test(p.n) || (r.nc && r.nc.test(p.n)) || (r.nc2 && r.nc2.test(p.n)) || PETS.test(p.n)) return false;
   if (r.cat && !CATS[r.cat].test(p.cat + " " + p.sub)) return false;
   return true;
