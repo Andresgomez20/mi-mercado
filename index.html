@@ -45,10 +45,12 @@ button { cursor: pointer; }
 
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.top .wrap { padding-block: 12px; display: grid; gap: 8px; }
+.top .wrap { padding-block: 10px 8px; display: grid; gap: 6px; }
+.tiny { font-size: 13px; }
+.link-btn.tiny { font-size: 13px; padding: 0; min-height: 28px; white-space: nowrap; }
 .top-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.total { font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
-.bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.total { font-family: var(--font-display); font-size: 24px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
+.bar { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
 .bar.over > span { background: var(--bad); }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
@@ -129,10 +131,18 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
 .pick small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
 .pick.no[aria-pressed="true"] { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
 .big-num { display: flex; align-items: center; gap: 16px; }
-.big-num b { font-family: var(--font-display); font-size: 40px; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.big-num b { font-family: var(--font-text); font-weight: 600; font-size: 36px; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
 .round { width: 52px; height: 52px; border-radius: 99px; border: 2px solid var(--line); background: var(--surface); font-size: 26px; font-weight: 600; }
 .summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
 .summary div:first-child { border-top: 0; }
+.group > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; font-family: var(--font-display); font-weight: 600; font-size: 17px; }
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 auto; transition: transform .2s; flex: none; }
+.group[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.group > summary .sum { font-family: var(--font-text); font-weight: 500; font-size: 13px; color: var(--muted); text-align: right; margin-left: auto; max-width: 55%; }
+.stepper { display: inline-flex; align-items: center; gap: 14px; }
+.stepper b { font-family: var(--font-text); font-weight: 600; font-size: 22px; min-width: 2ch; text-align: center; }
+.round.sm { width: 44px; height: 44px; font-size: 22px; }
 .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
 .tool { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border: 2px solid var(--line); border-radius: var(--r); background: var(--surface); text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); transition: border-color .15s, background .15s, transform .1s; }
 .tool svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -152,6 +162,14 @@ body.starting .tabs, body.starting .top { display: none; }
 .mstore { padding-bottom: 12px; }
 @media (max-width: 560px) { .mgrid { grid-template-columns: 1fr 1fr; } .mstore { grid-column: 1 / -1; padding-bottom: 0; } }
 .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; flex: none; font-size: 14px; font-weight: 600; color: var(--muted); }
+.switch input { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); position: relative; margin: 0; cursor: pointer; transition: background .2s; flex: none; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 25px; height: 25px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .2s; }
+.switch input:checked { background: var(--accent); border-color: var(--accent); }
+.switch input:checked::after { transform: translateX(20px); }
+.switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); font-size: 15px; }
 .toggle input { accent-color: var(--accent); width: 18px; height: 18px; }
 
@@ -173,18 +191,12 @@ body.starting .tabs, body.starting .top { display: none; }
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="top-row">
-      <div>
-        <div class="small muted" id="periodLabel">Mercado</div>
-        <div class="total num" id="totalLabel">$0</div>
-      </div>
-      <div style="text-align:right">
-        <span class="chip" id="statusChip">…</span>
-        <div class="small muted num" id="budgetLabel" style="margin-top:4px">de $0</div>
-      </div>
+    <div class="top-row" style="align-items:center">
+      <div class="total num" id="totalLabel">$0</div>
+      <div style="text-align:right"><span class="chip" id="statusChip">…</span><div class="tiny muted num" id="budgetLabel"></div></div>
     </div>
     <div class="bar" id="bar"><span style="width:0"></span></div>
-    <div class="top-row small"><span id="storeLine" class="muted"></span><button class="link-btn" data-gostart="1">Cambiar supermercado</button></div>
+    <div class="top-row tiny"><span class="muted" style="min-width:0"><b id="storeLine" style="color:var(--ink)"></b> · <span id="periodLabel"></span></span><button class="link-btn tiny" data-gostart="1">Cambiar tienda</button></div>
   </div>
 </header>
 
@@ -210,8 +222,8 @@ body.starting .tabs, body.starting .top { display: none; }
         <button class="btn primary small" id="regen">Armar otro menú</button>
       </div>
       <p class="note" id="storeNote"></p>
-      <p class="note"><button class="link-btn" data-gotaste="1">Cambiar alergias o lo que no te gusta</button></p>
-      <p class="note">Fija con el candado lo que quieras conservar; “Cambiar” trae otro plato. Toca un plato para ver la receta.</p>
+      <p class="note" style="margin-top:-6px"><button class="link-btn" data-gotaste="1">Alergias y lo que no te gusta</button></p>
+      <p class="note">Toca un plato para ver la receta. El candado lo deja fijo y las flechas traen otro.</p>
       <div id="days" class="stack"></div>
     </section>
 
@@ -245,65 +257,61 @@ body.starting .tabs, body.starting .top { display: none; }
     <section class="view stack" id="view-settings" hidden aria-labelledby="t-set">
       <h1 id="t-set">Ajustes</h1>
       <div class="card stack">
-        <div class="grid2">
-          <div class="field"><label for="sBudget">Presupuesto del mercado (COP)</label><input type="text" inputmode="numeric" id="sBudget"></div>
-          <div class="field"><label for="sPeople">Personas que comen</label>
-            <select id="sPeople"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-          <div class="field"><label for="sStart">Primer día del menú</label><input type="date" id="sStart"></div>
-          <div class="field"><label for="sDays">Días que cubre el mercado (1 a 31)</label>
-            <input type="number" id="sDays" min="1" max="31" step="1" inputmode="numeric">
-            <div class="checks" id="daysQuick"><button class="btn small" data-days="1">1 día</button><button class="btn small" data-days="2">2 días</button><button class="btn small" data-days="7">Semana</button><button class="btn small" data-days="15">Quincena</button><button class="btn small" data-days="30">Mes</button></div></div>
+        <h2>Tu mercado</h2>
+        <div class="field"><label for="sBudget">Presupuesto máximo</label><input type="text" inputmode="numeric" id="sBudget" placeholder="Sin tope"></div>
+        <div class="row"><span class="lbl" style="font-weight:600">Personas</span><span class="stepper"><button class="round sm" data-sstep="people" data-v="-1" aria-label="Una persona menos">−</button><b id="sPeopleV" class="num">2</b><button class="round sm" data-sstep="people" data-v="1" aria-label="Una persona más">+</button></span></div>
+        <div class="row"><span class="lbl" style="font-weight:600">Días</span><span class="stepper"><button class="round sm" data-sstep="days" data-v="-1" aria-label="Un día menos">−</button><b id="sDaysV" class="num">15</b><button class="round sm" data-sstep="days" data-v="1" aria-label="Un día más">+</button></span></div>
+        <div class="chips" id="sDaysChips"></div>
+        <div class="field"><label for="sStart">Primer día del menú</label><input type="date" id="sStart"></div>
+        <div class="field"><span class="lbl" style="font-weight:600">Comidas</span><div class="chips" id="sMeals"></div></div>
+        <div class="field"><span class="lbl" style="font-weight:600">Repetir un plato máximo</span><div class="chips" id="sRepChips"></div></div>
+        <label class="row switch" style="color:var(--ink);font-weight:500"><span>Frutas y verduras en dos compras<br><span class="small muted">El día 1 y a mitad del mercado</span></span><input type="checkbox" id="sSplit"></label>
+      </div>
+      <details class="card group" id="tasteCard">
+        <summary><span>Alergias y dieta</span><span class="sum" id="sumAllergy"></span></summary>
+        <div class="stack" style="margin-top:12px">
+          <p class="note">Lo que marques no sale en ninguna receta.</p>
+          <div id="sAllergy"></div>
+          <span class="lbl" style="font-weight:600">No como esta carne</span>
+          <div id="sKinds"></div>
         </div>
-        <div class="field"><span class="lbl">Comidas que planeo</span>
-          <div class="checks">
-            <label class="toggle"><input type="checkbox" id="mD"> Desayuno</label>
-            <label class="toggle"><input type="checkbox" id="mA"> Almuerzo</label>
-            <label class="toggle"><input type="checkbox" id="mC"> Cena</label>
-          </div></div>
-        <div class="field"><label for="sRep">Repetir un plato máximo</label>
-          <select id="sRep"><option value="1">1 vez</option><option value="2">2 veces</option><option value="3">3 veces</option><option value="4">4 veces</option></select></div>
-        <div class="field"><span class="lbl">Frutas y verduras</span>
-          <label class="toggle"><input type="checkbox" id="sSplit"> Comprarlas en dos veces (día 1 y mitad de la quincena)</label></div>
-      </div>
-      <div class="card stack" id="tasteCard">
-        <h2>Alergias y dieta</h2>
-        <p class="note">Lo que marques no sale en ninguna receta.</p>
-        <div id="sAllergy"></div>
-        <span class="lbl" style="font-weight:600">No como esta carne</span>
-        <div id="sKinds"></div>
-      </div>
-      <div class="card stack">
-        <h2>Lo que no te gusta</h2>
-        <p class="note">Si es solo un sabor, como el cilantro, la receta se hace sin eso.</p>
-        <div id="sDislike"></div>
-      </div>
-      <div class="card stack">
-        <h2>Tu cocina</h2>
-        <p class="note">Toca lo que tienes. Las recetas que necesitan algo que no tienes no salen en el menú.</p>
-        <div class="tools" id="sTools"></div>
-      </div>
-      <div class="card stack" id="secOrderCard">
-        <h2>Orden de la lista</h2>
-        <p class="note">Ponlas en el orden en que recorres tu D1, de la entrada a la caja. Por defecto lo frío va al final.</p>
-        <div id="secOrder"></div>
-      </div>
-      <div class="card stack">
-        <h2>Tus preferencias</h2>
-        <p class="note">Vuelve a responder el asistente: supermercado, días, comidas, alergias, lo que no te gusta, tu cocina y presupuesto.</p>
-        <button class="btn small" data-gostart="todo">Cambiar mis preferencias</button>
-      </div>
-      <div class="card stack">
-        <h2>Copia de seguridad</h2>
-        <p class="note">Tus datos viven en este navegador. Copia este texto para guardarlo o pásalo a otro aparato.</p>
-        <label for="backup" class="small" style="font-weight:600">Datos</label>
-        <textarea id="backup" spellcheck="false"></textarea>
-        <div class="btn-row">
-          <button class="btn small" id="copyBackup">Copiar datos</button>
-          <button class="btn small" id="loadBackup">Cargar copia</button>
-          <button class="btn small" id="resetAll">Borrar todo</button>
+      </details>
+      <details class="card group" id="dislikeCard">
+        <summary><span>Lo que no te gusta</span><span class="sum" id="sumDislike"></span></summary>
+        <div class="stack" style="margin-top:12px">
+          <p class="note">Si es solo un sabor, como el cilantro, la receta se hace sin eso.</p>
+          <div id="sDislike"></div>
         </div>
-        <p class="note" id="resetConfirm" hidden>¿Seguro? Se pierden tus marcas, precios de tienda y el menú. <button class="link-btn" id="resetYes">Sí, borrar</button> · <button class="link-btn" id="resetNo">Cancelar</button></p>
-      </div>
+      </details>
+      <details class="card group">
+        <summary><span>Tu cocina</span><span class="sum" id="sumTools"></span></summary>
+        <div class="stack" style="margin-top:12px">
+          <p class="note">Las recetas que necesitan algo que no tienes no salen en el menú.</p>
+          <div class="tools" id="sTools"></div>
+        </div>
+      </details>
+      <details class="card group" id="secOrderCard">
+        <summary><span>Orden de la lista</span><span class="sum">Como recorres la tienda</span></summary>
+        <div class="stack" style="margin-top:12px">
+          <p class="note">De la entrada a la caja. Por defecto lo frío va al final.</p>
+          <div id="secOrder"></div>
+        </div>
+      </details>
+      <details class="card group">
+        <summary><span>Avanzado</span><span class="sum">Asistente y copia de seguridad</span></summary>
+        <div class="stack" style="margin-top:12px">
+          <button class="btn" data-gostart="todo">Responder el asistente de nuevo</button>
+          <p class="note">Tus datos viven en este navegador. Copia este texto para guardarlo o pasarlo a otro aparato.</p>
+          <label for="backup" class="small" style="font-weight:600">Datos</label>
+          <textarea id="backup" spellcheck="false"></textarea>
+          <div class="btn-row">
+            <button class="btn small" id="copyBackup">Copiar datos</button>
+            <button class="btn small" id="loadBackup">Cargar copia</button>
+            <button class="btn small" id="resetAll">Borrar todo</button>
+          </div>
+          <p class="note" id="resetConfirm" hidden>¿Seguro? Se pierden tus marcas, precios de tienda y el menú. <button class="link-btn" id="resetYes">Sí, borrar</button> · <button class="link-btn" id="resetNo">Cancelar</button></p>
+        </div>
+      </details>
     </section>
   </div>
 </main>
@@ -836,8 +844,9 @@ const perUnit = p => p.unit==="und" ? money(priceOf(p))+" c/u" : money(priceOf(p
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const parseMoney = v => { const n = parseInt(String(v).replace(/[^\d]/g,""),10); return isNaN(n)?null:n; };
 function dayDate(d){ const x = new Date(S.settings.start+"T00:00:00"); x.setDate(x.getDate()+d); return x; }
-const dayName = d => dayDate(d).toLocaleDateString("es-CO",{weekday:"long", day:"numeric", month:"short"});
-const ago = iso => { const h = (Date.now()-new Date(iso))/36e5; return h<1?"hace menos de 1 hora":h<48?`hace ${Math.round(h)} horas`:`hace ${Math.round(h/24)} días`; };
+const MES_C = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"], DIA_L = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const dayName = d => { const x = dayDate(d), w = DIA_L[x.getDay()]; return w[0].toUpperCase()+w.slice(1)+" "+x.getDate()+" "+MES_C[x.getMonth()]; };
+const ago = iso => { const h = (Date.now()-new Date(iso))/36e5; return h<1?"hace menos de 1 hora":h<1.5?"hace 1 hora":h<48?`hace ${Math.round(h)} horas`:`hace ${Math.round(h/24)} días`; };
 
 /* ---------- Render ---------- */
 const $ = s => document.querySelector(s);
@@ -848,16 +857,16 @@ function render(){
   if(!CATALOG) return;
   const {total, lines} = costOf(S.plan); const budget = S.settings.budget;
   $("#totalLabel").textContent = money(total);
-  $("#budgetLabel").textContent = S.settings.noBudget ? "sin límite de presupuesto" : "de " + money(budget);
+  $("#budgetLabel").textContent = S.settings.noBudget ? "" : "de " + money(budget);
   $("#bar").classList.toggle("over", total>budget);
   $("#bar").firstElementChild.style.width = (budget ? Math.min(100,total/budget*100) : 0)+"%";
   const chip = $("#statusChip");
-  if(S.settings.noBudget){ chip.className="chip"; chip.textContent=STORE_N[curStore()]; }
+  if(S.settings.noBudget){ chip.className="chip"; chip.textContent="Sin tope de presupuesto"; }
   else if(total>budget){ chip.className="chip bad"; chip.textContent="Te pasas por "+money(total-budget); }
   else if(total>budget*.95){ chip.className="chip warn"; chip.textContent="Te quedan "+money(budget-total); }
   else { chip.className="chip"; chip.textContent="Te quedan "+money(budget-total); }
   const end = dayDate(S.settings.days-1);
-  $("#storeLine").textContent = "Comprando en " + STORE_N[curStore()];
+  $("#storeLine").textContent = STORE_N[curStore()];
   const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"], corto = d => d.getDate()+" "+MES[d.getMonth()];
   $("#periodLabel").textContent = (S.settings.days===1 ? corto(dayDate(0)) : corto(dayDate(0))+" – "+corto(end))+" · "+S.settings.people+" pers.";
 
@@ -869,7 +878,7 @@ function render(){
     const slots = S.plan.map((s,i)=>[s,i]).filter(([s])=>s.d===d); if(!slots.length) continue;
     if(S.settings.split && d===mid){ const n=document.createElement("div"); n.className="notice"; n.textContent="Hoy toca la segunda compra de frutas y verduras."; days.appendChild(n); }
     const card = document.createElement("div"); card.className="card day";
-    card.innerHTML = `<h3 style="text-transform:capitalize">${dayName(d)}</h3>` + slots.map(([s,i])=>{ const r=R[s.r];
+    card.innerHTML = `<h3>${dayName(d)}</h3>` + slots.map(([s,i])=>{ const r=R[s.r];
       return `<div class="meal"><div class="meal-label">${MEALS[s.m]}</div>
         <div>${r?`<button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted num">≈ ${money(perPlate(r))} por plato</span></button>${leftoverNote(i)}`:'<b>Sin opciones</b><span class="small muted">Revisa lo que excluiste</span>'}</div>
         <div class="meal-actions"><button class="icon-btn" data-lock="${i}" aria-pressed="${s.lock}" aria-label="${s.lock?"Soltar":"Fijar"} ${r?esc(r.n):""}">${ICON_LOCK}</button>
@@ -902,23 +911,29 @@ function render(){
 
   // Marcas
   { const st = curStore(), c = CATALOGS[st];
-    $("#catalogInfo").textContent = (c && isAuto(st) ? `Precios de la web de ${STORE_N[st]} (${STORES.find(x=>x.id===st).src}), actualizados ${ago(c.updated)} · ${c.items.length} productos.` : `${STORE_N[st]} no publica precios que se puedan leer: anota los tuyos abajo; lo que falte se estima con D1.`) + " Por defecto la app elige la marca y el tamaño que te salen más baratos para lo que necesitas; aquí puedes fijar tu marca."; }
+    $("#catalogInfo").textContent = (c && isAuto(st) ? `${c.items.length} productos de ${STORE_N[st]}, precios de ${ago(c.updated)}.` : "") + " La app escoge la marca y el tamaño más baratos para lo que necesitas; aquí puedes fijar la tuya."; }
   renderIngredients();
 
   // Recetas
   $("#recipeList").innerHTML = GROUPS.map(([g,gn,gd])=>{ const gOn = (S.settings.groups||{})[g] !== false; const rs = RECIPES.filter(r=>(r.g||"trad")===g);
     return `<div class="card stack"><div class="top-row" style="align-items:center"><div><h2>${esc(gn)}</h2><p class="note">${esc(gd)} ${rs.length} recetas.</p></div>
-      <label class="toggle"><input type="checkbox" data-group="${g}" ${gOn?"checked":""}> Usar</label></div></div>` +
+      <label class="switch"><input type="checkbox" data-group="${g}" ${gOn?"checked":""}><span class="sr">Usar ${esc(gn)}</span></label></div></div>` +
     (gOn ? rs.map(r=>{ const on=!S.offRecipes.includes(r.id), ok=recipeOk(r,true);
       return `<div class="card top-row" style="align-items:center"><button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted">${r.t.split("").map(k=>MEALS[k]).join(" · ")} · ≈ ${money(perPlate(r))} por plato${!toolsOk(r)?" · necesita "+r.tools.map(any=>any.map(x=>TOOL_N[x].toLowerCase()).join(" o ")).join(", "):ok?"":" · tiene algo que no comes o que esta tienda no vende"}</span></button>
-      <label class="toggle"><input type="checkbox" data-rec="${r.id}" ${on?"checked":""}> En menú</label></div>`; }).join("") : ""); }).join("");
+      <label class="switch"><input type="checkbox" data-rec="${r.id}" ${on?"checked":""}><span class="sr">En el menú: ${esc(r.n)}</span></label></div>`; }).join("") : ""); }).join("");
 
   // Ajustes
-  $("#sBudget").value = S.settings.noBudget ? "" : S.settings.budget.toLocaleString("es-CO");
-  $("#sPeople").value = String(S.settings.people); $("#sStart").value = S.settings.start; $("#sDays").value = String(S.settings.days);
-  $("#mD").checked=S.settings.meals.D; $("#mA").checked=S.settings.meals.A; $("#mC").checked=S.settings.meals.C;
-  $("#sTools").innerHTML = toolsHTML();
-  $("#sRep").value = String(S.settings.maxRep); $("#sSplit").checked = S.settings.split;
+  { const st = S.settings;
+    if(document.activeElement !== $("#sBudget")) $("#sBudget").value = st.noBudget || st.budget >= 9e9 ? "" : st.budget.toLocaleString("es-CO");
+    $("#sPeopleV").textContent = st.people; $("#sDaysV").textContent = st.days; $("#sStart").value = st.start; $("#sSplit").checked = st.split;
+    $("#sDaysChips").innerHTML = [[1,"1 día"],[2,"2 días"],[7,"Semana"],[15,"Quincena"],[30,"Mes"]].map(([n,l])=>`<button class="pick" data-days="${n}" aria-pressed="${st.days===n}">${l}</button>`).join("");
+    $("#sMeals").innerHTML = ["D","A","C"].map(k=>`<button class="pick" data-smeal="${k}" aria-pressed="${!!st.meals[k]}">${MEALS[k]}</button>`).join("");
+    $("#sRepChips").innerHTML = [1,2,3,4].map(n=>`<button class="pick" data-srep="${n}" aria-pressed="${st.maxRep===n}">${n} ${n===1?"vez":"veces"}</button>`).join("");
+    $("#sTools").innerHTML = toolsHTML();
+    const al = ALLERGIES.filter(a=>(st.allergies||[]).includes(a.id)).map(a=>a.n).concat(KINDS.filter(([k])=>st.noKinds.includes(k)).map(([,l])=>"sin "+l.toLowerCase()));
+    $("#sumAllergy").textContent = al.length ? al.join(", ") : "Ninguna";
+    $("#sumDislike").textContent = S.excluded.length ? S.excluded.map(id=>(FOOD[id]||[,ING[id]?.n||id])[1]).slice(0,3).join(", ") + (S.excluded.length>3?` y ${S.excluded.length-3} más`:"") : "Nada";
+    const tl = TOOLS.filter(t=>!t.fixed && hasTool(t.id)).map(t=>t.n); $("#sumTools").textContent = tl.length ? tl.join(", ") : "Solo estufa"; }
   $("#sAllergy").innerHTML = allergyTiles(); $("#sKinds").innerHTML = kindTiles(); $("#sDislike").innerHTML = dislikeTiles();
   void KINDS.map(([k,l])=>`<label class="toggle"><input type="checkbox" data-kind="${k}" ${S.settings.noKinds.includes(k)?"checked":""}> ${l}</label>`).join("");
 }
@@ -994,7 +1009,7 @@ function cheaperElsewhere(l){ // ¿otra tienda con precio anotado sale más bara
 function renderCompare(){
   const cur = curStore();
   if(isAuto(cur) && CATALOGS[cur]){ const off = RECIPES.filter(r=>groupOn(r) && !S.offRecipes.includes(r.id) && toolsOk(r) && !recipeOk(r,true)).length;
-    $("#storeNote").textContent = `Todo el menú usa productos de ${STORE_N[cur]}, con los precios de su web (actualizados ${ago(CATALOGS[cur].updated)}).` + (off ? ` ${off} receta${off>1?"s quedan":" queda"} por fuera porque ${STORE_N[cur]} no vende en su web algún ingrediente.` : ""); }
+    $("#storeNote").textContent = `Con productos y precios de ${STORE_N[cur]} (${ago(CATALOGS[cur].updated)}).` + (off ? ` ${off} receta${off>1?"s":""} sin ingredientes ahí.` : ""); }
   $("#t-list").textContent = "Lista para " + STORE_N[cur];
   // 1) dónde sale más barato (mejor mercado por tienda)
   if(!BEST || BEST.key !== bestKey()){
@@ -1048,8 +1063,8 @@ function renderIngredients(){
   $("#ingList").innerHTML = INGREDIENTS.filter(i=>!q || i.n.toLowerCase().includes(q)).map(ing=>{
     const st = curStore(), ch = choiceOf(st); const opts = isAuto(st) ? (OPTS[st]||{})[ing.id]||[] : []; const need = (n[ing.id]||0)+(n[ing.id+"#2"]||0);
     const auto = !ch[ing.id]; const chosen = pickProduct(ing.id, Math.max(need, ing.unit==="und" ? 1 : 100));
-    return `<div class="card"><div class="top-row"><h2>${esc(ing.n)}</h2>
-        <label class="toggle"><input type="checkbox" data-excl="${ing.id}" ${S.excluded.includes(ing.id)?"checked":""}> No lo como</label></div>
+    return `<div class="card"><div class="row"><h2>${esc(ing.n)}</h2>
+        <label class="switch">No lo como<input type="checkbox" data-excl="${ing.id}" ${S.excluded.includes(ing.id)?"checked":""}></label></div>
       <p class="note">${need?`En este mercado necesitas ${fmtQty(need,ing.unit)}.`:"No está en el menú actual."} ${opts.length?opts.length+" opciones en "+STORE_N[st]+".":(isAuto(st)?STORE_N[st]+" no lo tiene en la web ahora.":"")}</p>
       ${opts.length?`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-auto" data-choice="${ing.id}" value="" ${auto?"checked":""}>
         <label for="ch-${ing.id}-auto"><b>Automático</b><br><span class="small muted">El más barato para lo que necesitas${ing.prefer?" (entre los tipos usuales en Antioquia)":""}${auto&&chosen?": "+esc(chosen.brand)+" "+fmtQty(chosen.size,chosen.unit):""}</span></label><span></span></div>`:""}
@@ -1060,9 +1075,12 @@ function renderIngredients(){
           <label class="field"><span class="small">Marca</span><input type="text" data-m="${st.id}|${ing.id}|brand" value="${esc(m.brand||"")}" placeholder="Opcional"></label>
           <label class="field"><span class="small">Tamaño (${ing.unit})</span><input type="text" inputmode="decimal" data-m="${st.id}|${ing.id}|size" value="${m.size||""}"></label>
           <label class="field"><span class="small">Precio</span><input type="text" inputmode="numeric" data-m="${st.id}|${ing.id}|price" value="${m.price?m.price.toLocaleString("es-CO"):""}"></label></div>`; }).join("")}</div>`:""}
-      ${opts.map(p=>`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-${p.id}" data-choice="${ing.id}" value="${p.id}" ${ch[ing.id]===p.id?"checked":""}>
+      ${(()=>{ const many = opts.length > 4 && !SHOWALL.has(ing.id); const sel = ch[ing.id];
+        const shown = many ? opts.filter((p,i)=> i < 4 || p.id === sel) : opts;
+        return shown.map(p=>`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-${p.id}" data-choice="${ing.id}" value="${p.id}" ${ch[ing.id]===p.id?"checked":""}>
         <label for="ch-${ing.id}-${p.id}"><span class="brand">${esc(p.brand)}</span><br>${esc(p.n)}<br><span class="small muted num">${perUnit(p)}${S.storePrice[p.id]?" · precio de tienda":""}</span></label>
-        <span class="num" style="text-align:right">${p.list?`<span class="was">${money(p.list)}</span><br>`:""}<b>${money(priceOf(p))}</b></span></div>`).join("")}
+        <span class="num" style="text-align:right">${p.list?`<span class="was">${money(p.list)}</span><br>`:""}<b>${money(priceOf(p))}</b></span></div>`).join("")
+          + (many ? `<button class="btn small" data-showall="${ing.id}" style="margin-top:8px">Ver las ${opts.length} opciones</button>` : ""); })()}
     </div>`; }).join("");
 }
 
@@ -1081,6 +1099,7 @@ function toggleTaste(d){
 }
 
 /* ---------- Asistente de inicio: una pregunta por pantalla ---------- */
+const SHOWALL = new Set();
 let pendingStore = null, wizStep = 0, wizOnlyStore = false;
 const W = () => S.settings;
 const WIZ = [
@@ -1175,10 +1194,16 @@ function openRecipe(id){
 $("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet"||e.target.id==="closeSheet") $("#sheet").hidden=true; });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden=true; });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays],[data-tool],[data-store-go],[data-gotaste],[data-use-best]"); if(!t) return;
+  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays],[data-tool],[data-store-go],[data-gotaste],[data-use-best],[data-showall],[data-sstep],[data-smeal],[data-srep]"); if(!t) return;
   const d = t.dataset;
   if(d.store){ pendingStore = d.store; renderStart(); return; }
-  if(d.gotaste){ showView("settings"); document.getElementById("tasteCard").scrollIntoView({block:"start"}); window.scrollBy(0,-120); return; }
+  if(d.showall){ SHOWALL.add(d.showall); renderIngredients(); return; }
+  if(d.sstep){ const k = d.sstep, lim = k==="days" ? [1,31] : [1,8]; S.settings[k] = Math.min(lim[1], Math.max(lim[0], S.settings[k] + (+d.v))); save();
+    if(k==="days") regenerate(true); else render(); return; }
+  if(d.smeal){ const m = {...S.settings.meals, [d.smeal]: !S.settings.meals[d.smeal]}; if(!m.D && !m.A && !m.C){ toast("Deja al menos una comida"); return; }
+    S.settings.meals = m; save(); regenerate(true); return; }
+  if(d.srep){ S.settings.maxRep = +d.srep; save(); regenerate(true); return; }
+  if(d.gotaste){ showView("settings"); const g = document.getElementById("tasteCard"); g.open = true; g.scrollIntoView({block:"start"}); window.scrollBy(0,-90); return; }
   if(d.gostart){ openStart(d.gostart !== "todo"); return; }
   if(d.storeGo || d.useBest){ const id = d.storeGo || d.useBest; const r = BEST && BEST.rows.find(x=>x.id===id);
     S.settings.store = id; S.checked = {};
@@ -1214,7 +1239,7 @@ $("#prodSearch").addEventListener("input", renderIngredients);
   else { render(); toast(b.getAttribute("aria-pressed")==="true" ? "Listo" : "Guardado"); }
   window.scrollTo(0, y);
 }));
-$("#goOrder").addEventListener("click", ()=>{ showView("settings"); $("#secOrderCard").scrollIntoView(); });
+$("#goOrder").addEventListener("click", ()=>{ showView("settings"); const g = $("#secOrderCard"); g.open = true; g.scrollIntoView({block:"start"}); window.scrollBy(0,-90); });
 document.addEventListener("change", e=>{
   const t=e.target, d=t.dataset, st=S.settings;
   if(d.check){ S.checked[d.check]=t.checked; }
@@ -1231,8 +1256,7 @@ document.addEventListener("change", e=>{
   else if(d.rec){ S.offRecipes = t.checked ? S.offRecipes.filter(x=>x!==d.rec) : [...new Set([...S.offRecipes,d.rec])]; }
   else if(d.kind){ st.noKinds = t.checked ? [...new Set([...st.noKinds,d.kind])] : st.noKinds.filter(x=>x!==d.kind); }
   else if(t.id==="sBudget"){ const v=parseMoney(t.value); st.noBudget = !v; st.budget = v || 9e9; }
-  else if(t.id==="sPeople"){ st.people=+t.value; }
-  else if(t.id==="sRep"){ st.maxRep=+t.value; }
+
   else if(t.id==="sStart"){ if(t.value) st.start=t.value; }
   else if(t.id==="sSplit"){ st.split=t.checked; }
   else if(t.id==="sDays" || ["mD","mA","mC"].includes(t.id)){ if(t.id==="sDays") st.days=Math.min(31,Math.max(1,parseInt(t.value,10)||1)); else st.meals[t.id[1]]=t.checked; save(); regenerate(true); return; }
