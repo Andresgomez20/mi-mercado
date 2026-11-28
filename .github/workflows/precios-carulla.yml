@@ -2,7 +2,7 @@ name: Actualizar precios de Carulla
 
 on:
   schedule:
-    - cron: "0 9 * * 1,4"   # lunes y jueves, 4:00 a. m. hora Colombia (tarda unos 45 min: va despacio)
+    - cron: "0 9 * * 1,4"   # lunes y jueves, 4:00 a. m. hora Colombia (tarda unas 3 a 4 horas: lee una página a la vez)
   workflow_dispatch: {}
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   precios:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
