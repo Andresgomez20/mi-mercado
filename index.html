@@ -81,7 +81,11 @@ main .wrap { padding-block: 16px 24px; }
 .plain b { font-weight: 600; display: block; }
 
 .sec-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 8px 0 6px; }
-.item { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.item { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; column-gap: 10px; row-gap: 6px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.item-more { grid-column: 2 / -1; display: grid; gap: 4px; min-width: 0; }
+.item-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.item-actions .link-btn { min-height: 32px; }
+.item-name label { overflow-wrap: anywhere; }
 .item:first-child { border-top: 0; }
 .item input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); }
 .item.done .item-name b { text-decoration: line-through; color: var(--muted); }
@@ -89,8 +93,8 @@ main .wrap { padding-block: 16px 24px; }
 .item-name { min-width: 0; }
 .item-name b { font-weight: 600; }
 .brand { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
-.item-right { display: grid; justify-items: end; gap: 4px; text-align: right; }
-.price-in { width: 96px; text-align: right; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.item-right { display: grid; justify-items: end; gap: 4px; text-align: right; max-width: 110px; }
+.price-in { -webkit-appearance: none; appearance: none; font-size: 16px; width: 96px; text-align: right; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-variant-numeric: tabular-nums; }
 .price-in.fixed { border-color: var(--warn); }
 .was { text-decoration: line-through; color: var(--muted); font-size: 13px; }
 .save { color: var(--accent); font-size: 13px; font-weight: 600; }
@@ -684,8 +688,8 @@ function buildOptions(){
         list = CATALOGS[st].items.filter(p => p.avail && p.size && r.mc.test(p.n) && !(r.nc && r.nc.test(p.n)) && !(r.nc2 && r.nc2.test(p.n)) && !PETS.test(p.n)
             && (!r.cat || CATS[r.cat].test((p.cat||"")+" "+(p.sub||""))) && (p.unit===ing.unit || (ing.unit==="und" && p.unit==="g" && GPU[ing.id]) || (ing.unit==="g" && p.unit==="und" && UG[ing.id])))
           // vendido por kilo pero la receta cuenta unidades (aguacate, banano...): se pasa a unidades aproximadas
-          .map(p => p.unit===ing.unit ? p : ing.unit==="und" ? {...p, size: p.size / GPU[ing.id], unit: "und", approx: true}
-                                                        : {...p, size: p.size * UG[ing.id], unit: "g", approx: true}); }
+          .map(p => p.unit===ing.unit ? p : ing.unit==="und" ? {...p, size: p.size / GPU[ing.id], unit: "und", approx: true, origSize: p.size, origUnit: p.unit}
+                                                        : {...p, size: p.size * UG[ing.id], unit: "g", approx: true, origSize: p.size, origUnit: p.unit}); }
       list.sort((a,b)=> priceOf(a)/a.size - priceOf(b)/b.size);
       // Descarta precios absurdamente bajos (errores de la web: Jumbo tenía 60 huevos a $4.890 junto a los mismos a $31.490):
       // menos de un tercio del precio por gramo o unidad típico (mediana) de ese ingrediente en la tienda.
@@ -850,11 +854,12 @@ function render(){
   const chip = $("#statusChip");
   if(S.settings.noBudget){ chip.className="chip"; chip.textContent=STORE_N[curStore()]; }
   else if(total>budget){ chip.className="chip bad"; chip.textContent="Te pasas por "+money(total-budget); }
-  else if(total>budget*.95){ chip.className="chip warn"; chip.textContent="Al límite: te quedan "+money(budget-total); }
-  else { chip.className="chip"; chip.textContent="Te quedan "+money(budget-total)+" del presupuesto"; }
+  else if(total>budget*.95){ chip.className="chip warn"; chip.textContent="Te quedan "+money(budget-total); }
+  else { chip.className="chip"; chip.textContent="Te quedan "+money(budget-total); }
   const end = dayDate(S.settings.days-1);
   $("#storeLine").textContent = "Comprando en " + STORE_N[curStore()];
-  $("#periodLabel").textContent = dayDate(0).toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" al "+end.toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" · "+S.settings.people+" pers.";
+  const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"], corto = d => d.getDate()+" "+MES[d.getMonth()];
+  $("#periodLabel").textContent = (S.settings.days===1 ? corto(dayDate(0)) : corto(dayDate(0))+" – "+corto(end))+" · "+S.settings.people+" pers.";
 
   // Menú
   const days = $("#days"); days.innerHTML = "";
@@ -1013,23 +1018,29 @@ function renderCompare(){
     + `<p class="note">Este menú se armó con los precios de ${STORE_N[cur]}, así que casi siempre sale más barato ahí. Sirve como dato; para escoger tienda mira "¿Dónde sale más barato?".</p>`;
 }
 function itemHTML(l){
-  const k=l.key, done=!!S.checked[k], have=!!S.have[k], off=!l.counts, sp=S.storePrice[l.p.id];
+  const k=l.key, done=!!S.checked[k], have=!!S.have[k], off=!l.counts, sp=S.storePrice[l.p.id], cur=curStore();
+  // por peso: se pide en gramos o kilos (aunque la receta cuente unidades, p. ej. ahuyama)
+  const wsize = l.p.origSize || l.p.size, wunit = l.p.origUnit || l.p.unit;
+  const qty = l.p.weight ? `Pide ${fmtQty(l.packs*wsize, wunit)} · ${money(l.price)}${wsize===500?"/lb":"/kg"}`
+                         : `${l.packs} × ${fmtQty(l.p.size, l.p.unit)} · usas ${fmtQty(l.need,l.p.unit)}`;
+  const input = l.p.manual || l.p.fallback
+    ? `<input class="price-in ${l.p.fallback?"fixed":""}" type="text" inputmode="numeric" data-mprice="${cur}|${l.ing.id}|${l.p.size}" value="${l.p.fallback?"":l.price.toLocaleString("es-CO")}" placeholder="${l.price.toLocaleString("es-CO")}" aria-label="Precio en ${STORE_N[cur]} de ${esc(l.ing.n)}">`
+    : `<input class="price-in ${sp?"fixed":""}" type="text" inputmode="numeric" data-price="${l.p.id}" value="${l.price.toLocaleString("es-CO")}" aria-label="Precio de ${esc(l.p.n)}">`;
+  const notes = [];
+  if(l.p.list) notes.push(`<span class="save">Con descuento: antes ${money(l.p.list)}, ahorras ${money((l.p.list-l.p.price)*l.packs)}</span>`);
+  if(sp) notes.push(`<span style="color:var(--warn)">Precio de tienda (en la web: ${money(l.p.price)})</span>`);
+  if(l.p.fallback) notes.push(`<span style="color:var(--warn)">${isAuto(cur)?"No está en "+STORE_N[cur]+": precio de D1":"Sin precio de "+STORE_N[cur]+": uso el de D1"}</span>`);
+  const b = cheaperElsewhere(l); if(b) notes.push(`<span style="color:var(--accent)">Más barato en ${esc(b.st)}: ${money(b.c)} (ahorras ${money(l.line-b.c)})</span>`);
   return `<div class="item ${done?"done":""} ${off?"off":""}">
     <input type="checkbox" id="ck-${k}" data-check="${k}" ${done?"checked":""} aria-label="En el carrito: ${esc(l.p.n)}">
-    <div class="item-name"><div class="brand">${esc(l.p.brand)}</div><label for="ck-${k}"><b>${esc(l.p.n)}</b></label><br>
-      <span class="small muted num">${l.p.weight ? "Pide " + fmtQty(l.packs*l.p.size, l.p.unit) + " · " + money(l.price) + (l.p.size===500?"/lb":"/kg") : l.packs + " ×"} · usas ${fmtQty(l.need,l.p.unit)} de ${fmtQty(l.packs*l.p.size,l.p.unit)} · ${perUnit(l.p)}</span><br>
-      ${l.ing.basic ? `<button class="link-btn" data-basic="${l.ing.id}">${S.buyBasic[l.ing.id]?"Ya no lo compro":"Me falta, comprarlo"}</button>`
+    <div class="item-name"><div class="brand">${esc(l.p.brand)}</div><label for="ck-${k}"><b>${esc(l.p.n)}</b></label></div>
+    <div class="item-right">${input}<b class="num">${l.counts?money(l.line):"no suma"}</b></div>
+    <div class="item-more">
+      <span class="small muted num">${qty}</span>
+      ${notes.length?`<span class="small">${notes.join("<br>")}</span>`:""}
+      <span class="item-actions">${l.ing.basic ? `<button class="link-btn" data-basic="${l.ing.id}">${S.buyBasic[l.ing.id]?"Ya no lo compro":"Me falta, comprarlo"}</button>`
                     : `<button class="link-btn" data-have="${k}">${have?"Lo necesito":"Ya lo tengo"}</button>`}
-      · <button class="link-btn" data-brand="${l.ing.id}">${isAuto(curStore())?"Otra marca":"Marca y tamaño"}</button></div>
-    <div class="item-right">
-      ${l.p.manual || l.p.fallback
-        ? `<input class="price-in ${l.p.fallback?"fixed":""}" type="text" inputmode="numeric" data-mprice="${curStore()}|${l.ing.id}|${l.p.size}" value="${l.p.fallback?"":l.price.toLocaleString("es-CO")}" placeholder="${l.price.toLocaleString("es-CO")}" aria-label="Precio en ${STORE_N[curStore()]} de ${esc(l.ing.n)} por ${fmtQty(l.p.size,l.p.unit)}">
-           ${l.p.fallback?`<span class="small" style="color:var(--warn)">${isAuto(curStore())?"no está en "+STORE_N[curStore()]+": precio de D1":"sin precio de "+STORE_N[curStore()]+": uso el de D1"}</span>`:`<span class="small muted">anotado por ti</span>`}`
-        : `<input class="price-in ${sp?"fixed":""}" type="text" inputmode="numeric" data-price="${l.p.id}" value="${l.price.toLocaleString("es-CO")}" aria-label="Precio de ${esc(l.p.n)}">
-           ${sp?`<span class="small" style="color:var(--warn)">precio de tienda · web ${money(l.p.price)}</span>`:""}`}
-      ${(()=>{ const b = cheaperElsewhere(l); return b ? `<span class="small" style="color:var(--accent)">Más barato en ${esc(b.st)}: ${money(b.c)} (ahorras ${money(l.line-b.c)})</span>` : ""; })()}
-      ${l.p.list?`<span class="was">${money(l.p.list)}</span><span class="save">Ahorras ${money((l.p.list-l.p.price)*l.packs)}</span>`:""}
-      <b class="num">${l.counts?money(l.line):"no suma"}</b>
+        <button class="link-btn" data-brand="${l.ing.id}">${isAuto(cur)?"Otra marca":"Marca y tamaño"}</button></span>
     </div></div>`;
 }
 function renderIngredients(){
