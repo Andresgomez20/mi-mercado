@@ -965,8 +965,10 @@ function computeBest(){
   for(const st of STORES.filter(x=>x.auto && CATALOGS[x.id])){
     S.settings.store = st.id;
     let best = Infinity;
-    for(let k=0; k<2; k++){ S.plan = optimize(slotsTemplate()); repairDeps(); best = Math.min(best, costOf(S.plan, st.id).total); }
-    rows.push({id:st.id, total:best});
+    let bestPlan = null;
+    for(let k=0; k<2; k++){ S.plan = optimize(slotsTemplate()); repairDeps(); const t = costOf(S.plan, st.id).total;
+      if(t < best){ best = t; bestPlan = S.plan.map(x=>({...x})); } }
+    rows.push({id:st.id, total:best, plan:bestPlan});   // se guarda el menú, para usar exactamente ese
   }
   S.plan = keepPlan; S.settings.store = keepStore;
   BEST = {key: bestKey(), rows};
@@ -993,13 +995,15 @@ function renderCompare(){
     $("#bestRows").innerHTML = '<p class="note">Calculando el mejor mercado en cada tienda…</p>';
     clearTimeout(renderCompare._t); renderCompare._t = setTimeout(()=>{ computeBest(); renderCompare(); }, 60);
   } else {
-    // tu tienda: el total de tu menú real si es menor que el calculado aparte (así coincide con el de arriba)
-    const mine = costOf(S.plan, cur).total;
-    const rows = BEST.rows.map(r=> r.id===cur ? {...r, total: Math.min(r.total, mine)} : r).sort((a,b)=>a.total-b.total); const min = rows[0].total;
+    // tu tienda: siempre el total de tu menú actual (el mismo de arriba); si hay uno más barato ahí, se ofrece aparte
+    const mine = costOf(S.plan, cur).total, ownBest = BEST.rows.find(r=>r.id===cur);
+    const rows = BEST.rows.map(r=> r.id===cur ? {...r, total: mine, plan: null} : r).sort((a,b)=>a.total-b.total); const min = rows[0].total;
+    const cheaperOwn = ownBest && ownBest.plan && ownBest.total < mine - 500 ? ownBest : null;
     $("#bestRows").innerHTML = rows.map((r,i)=>`<div class="opt" style="grid-template-columns:1fr auto"><span><b>${STORE_N[r.id]}${r.id===cur?" (la que escogiste)":""}</b><br>
         <span class="small ${i===0?"":"muted"}" style="${i===0?"color:var(--accent);font-weight:600":""}">${i===0?"La más barata para tu mercado":`${money(r.total-min)} más que ${STORE_N[rows[0].id]}`}</span></span>
         <b class="num">${money(r.total)}</b></div>`).join("")
-      + (rows[0].id!==cur ? `<button class="btn small" data-store-go="${rows[0].id}">Armar mi mercado en ${STORE_N[rows[0].id]}</button>` : "")
+      + (cheaperOwn ? `<div class="notice" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>En ${STORE_N[cur]} hay otro menú que te sale en <b>${money(cheaperOwn.total)}</b> (${money(mine-cheaperOwn.total)} menos).</span><button class="btn small" data-use-best="${cur}">Usar ese menú</button></div>` : "")
+      + (rows[0].id!==cur ? `<button class="btn small" data-store-go="${rows[0].id}">Armar mi mercado en ${STORE_N[rows[0].id]} (${money(rows[0].total)})</button>` : "")
       + `<p class="note">Cada tienda con su propio menú, armado con tus mismas preferencias y sus precios de hoy. Es aproximado: dos menús parecidos pueden variar un poco.</p>`;
   }
   // 2) este mismo menú en otras tiendas
@@ -1159,12 +1163,16 @@ function openRecipe(id){
 $("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet"||e.target.id==="closeSheet") $("#sheet").hidden=true; });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden=true; });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays],[data-tool],[data-store-go],[data-gotaste]"); if(!t) return;
+  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays],[data-tool],[data-store-go],[data-gotaste],[data-use-best]"); if(!t) return;
   const d = t.dataset;
   if(d.store){ pendingStore = d.store; renderStart(); return; }
   if(d.gotaste){ showView("settings"); document.getElementById("tasteCard").scrollIntoView({block:"start"}); window.scrollBy(0,-120); return; }
   if(d.gostart){ openStart(d.gostart !== "todo"); return; }
-  if(d.storeGo){ S.settings.store = d.storeGo; S.checked = {}; save(); regenerate(false); showView("menu"); toast(`Tu mercado en ${STORE_N[d.storeGo]}: ${money(costOf(S.plan).total)}`); return; }
+  if(d.storeGo || d.useBest){ const id = d.storeGo || d.useBest; const r = BEST && BEST.rows.find(x=>x.id===id);
+    S.settings.store = id; S.checked = {};
+    if(r && r.plan){ S.plan = r.plan.map(x=>({...x})); S.createdAt = new Date().toISOString(); save(); render(); }   // el mismo menú que se comparó
+    else { save(); regenerate(false); }
+    showView("menu"); toast(`Tu mercado en ${STORE_N[id]}: ${money(costOf(S.plan).total)}`); return; }
   if(d.tool){ if(t.disabled) return; S.settings.tools = {...(S.settings.tools||{}), [d.tool]: !hasTool(d.tool)}; save();
     const onStart = !document.querySelector("#view-start").hidden;
     if(onStart){ renderStart(); return; }
