@@ -108,6 +108,17 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
 #view-start { padding-top: 8px; }
 #view-start #wizNext { width: 100%; min-height: 52px; font-size: 17px; position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.foods { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.food { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 12px 6px 10px; border: 2px solid var(--line); border-radius: var(--r); background: var(--surface); text-align: center; transition: border-color .15s, background .15s, transform .1s; }
+.food .em { font-size: 40px; line-height: 1.1; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+.food .fn { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.food .tag { font-size: 11px; color: var(--muted); line-height: 1.2; }
+.food:active { transform: scale(.96); }
+.food:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.food[aria-pressed="true"] { border-color: var(--bad); background: var(--bad-soft); }
+.food[aria-pressed="true"] .em { opacity: .45; }
+.food[aria-pressed="true"]::after { content: "✕"; position: absolute; top: 6px; right: 8px; font-size: 14px; font-weight: 700; color: var(--bad); }
+.food[aria-pressed="true"] .fn { color: var(--bad); }
 .pick { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; padding: 10px 16px; border: 2px solid var(--line); border-radius: 99px; background: var(--surface); font-weight: 600; font-size: 15px; }
 .pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -585,6 +596,13 @@ const ALLERGIES = [
 /* Alimentos para marcar "no me gusta". Los que solo dan sabor (soft) se quitan de la receta en vez de sacarla del menú. */
 const DISLIKES = ["cebolla","larga","pimenton","cilantro","champinon","aguacate","platano","criolla","ahuyama","espinaca","mazorca","arveja",
   "lentejas","frijol","garbanzo","atun","basa","menudencia","pezuna","chicharron","tocineta","salchicha","chorizo","jamon","cerdo","res","yogur","mayonesa","arequipe"];
+const FOOD = {cebolla:["🧅","Cebolla"], larga:["🌱","Cebolla larga"], pimenton:["🫑","Pimentón"], cilantro:["🌿","Cilantro"], champinon:["🍄","Champiñones"],
+  aguacate:["🥑","Aguacate"], platano:["🍌","Plátano"], criolla:["🥔","Papa criolla"], ahuyama:["🎃","Ahuyama"], espinaca:["🥬","Espinaca"], mazorca:["🌽","Mazorca"],
+  arveja:["🫛","Arveja"], lentejas:["🥣","Lentejas"], frijol:["🫘","Frijoles"], garbanzo:["🧆","Garbanzos"], atun:["🥫","Atún"], basa:["🐟","Pescado"],
+  menudencia:["🍢","Menudencias"], pezuna:["🐷","Pezuña"], chicharron:["🥓","Chicharrón"], tocineta:["🥓","Tocineta"], salchicha:["🌭","Salchicha"], chorizo:["🍖","Chorizo"],
+  jamon:["🥪","Jamón"], cerdo:["🐖","Cerdo"], res:["🥩","Carne de res"], yogur:["🥛","Yogur"], mayonesa:["🫙","Mayonesa"], arequipe:["🍯","Arequipe"]};
+const ALLERGY_EM = {lacteos:"🥛", huevo:"🥚", gluten:"🌾", mani:"🥜", pescado:"🐟", vegetariano:"🥗"};
+const KIND_EM = {pollo:"🍗", res:"🥩", cerdo:"🐖", pescado:"🐟"};
 const SOFT = new Set(["cebolla","larga","pimenton","cilantro","comino","limon","champinon","arveja","mazorca"]);
 const allergyIngs = () => new Set(ALLERGIES.filter(a=>(S.settings.allergies||[]).includes(a.id)).flatMap(a=>a.ings||[]));
 const allergyKinds = () => new Set(ALLERGIES.filter(a=>(S.settings.allergies||[]).includes(a.id)).flatMap(a=>a.kinds||[]));
@@ -1014,10 +1032,12 @@ const WIZ = [
   { t:"¿Qué comidas quieres planear?", sub:"Escoge una o varias.", ok: ()=> W().meals.D || W().meals.A || W().meals.C, err:"Escoge al menos una comida",
     body: ()=> `<div class="stack">${[["D","Desayuno","Arepa, calentado, huevos, avena…"],["A","Almuerzo","Frijoles, sancocho, sudados, arroz con pollo…"],["C","Cena","Algo más liviano o lo mismo del almuerzo"]].map(([k,n,d])=>`<button class="store-card" data-wmeal="${k}" aria-pressed="${!!W().meals[k]}"><b>${n}</b><span class="small muted">${d}</span></button>`).join("")}</div>` },
   { t:"¿Tienes alguna alergia o dieta?", sub:"Lo que marques no sale en ninguna receta. Si no tienes ninguna, sigue.",
-    body: ()=> `<div class="chips">${ALLERGIES.map(a=>`<button class="pick no" data-allergy="${a.id}" aria-pressed="${(W().allergies||[]).includes(a.id)}">${esc(a.n)}</button>`).join("")}</div>
-      <div class="chips"><span class="small muted" style="width:100%">No como:</span>${KINDS.map(([k,l])=>`<button class="pick no" data-wkind="${k}" aria-pressed="${W().noKinds.includes(k)}">${esc(l)}</button>`).join("")}</div>` },
-  { t:"¿Qué no te gusta?", sub:"Toca lo que no quieres ver. Si es solo un sabor (cilantro, pimentón, cebolla…), la receta se hace sin eso.",
-    body: ()=> `<div class="chips">${DISLIKES.filter(id=>ING[id]).map(id=>`<button class="pick no" data-dislike="${id}" aria-pressed="${S.excluded.includes(id)}">${esc(ING[id].n)}${SOFT.has(id)?"<small>se quita de la receta</small>":""}</button>`).join("")}</div>` },
+    body: ()=> `<div class="foods">${ALLERGIES.map(a=>`<button class="food" data-allergy="${a.id}" aria-pressed="${(W().allergies||[]).includes(a.id)}" aria-label="${esc(a.n)}"><span class="em" aria-hidden="true">${ALLERGY_EM[a.id]}</span><span class="fn">${esc(a.n)}</span></button>`).join("")}</div>
+      <h2 style="margin-top:8px">No como esta carne</h2>
+      <div class="foods">${KINDS.map(([k,l])=>`<button class="food" data-wkind="${k}" aria-pressed="${W().noKinds.includes(k)}" aria-label="No como ${esc(l)}"><span class="em" aria-hidden="true">${KIND_EM[k]}</span><span class="fn">${esc(l)}</span></button>`).join("")}</div>` },
+  { t:"¿Qué no te gusta?", sub:"Toca lo que no quieres en tu menú. Si es solo un sabor, como el cilantro, la receta se hace sin eso.",
+    body: ()=> `<div class="foods">${DISLIKES.filter(id=>ING[id]).map(id=>{ const [em, nm] = FOOD[id] || ["🍽️", ING[id].n];
+      return `<button class="food" data-dislike="${id}" aria-pressed="${S.excluded.includes(id)}" aria-label="${S.excluded.includes(id)?"No me gusta":"Me gusta"}: ${esc(nm)}"><span class="em" aria-hidden="true">${em}</span><span class="fn">${esc(nm)}</span>${SOFT.has(id)?'<span class="tag">se quita de la receta</span>':""}</button>`; }).join("")}</div>` },
   { t:"¿Qué hay en tu cocina?", sub:"Toca lo que tienes. Las recetas que necesitan algo que no tienes no salen.",
     body: ()=> `<div class="tools">${toolsHTML()}</div>` },
   { t:"¿Cuánto quieres gastar?", sub:"Si pones un límite, la app busca platos que quepan. Si no, déjalo vacío.",
