@@ -206,6 +206,7 @@ body.starting .tabs, body.starting .top { display: none; }
         <button class="btn primary small" id="regen">Armar otro menú</button>
       </div>
       <p class="note" id="storeNote"></p>
+      <p class="note"><button class="link-btn" data-gotaste="1">Cambiar alergias o lo que no te gusta</button></p>
       <p class="note">Fija con el candado lo que quieras conservar; “Cambiar” trae otro plato. Toca un plato para ver la receta.</p>
       <div id="days" class="stack"></div>
     </section>
@@ -259,7 +260,18 @@ body.starting .tabs, body.starting .top { display: none; }
           <select id="sRep"><option value="1">1 vez</option><option value="2">2 veces</option><option value="3">3 veces</option><option value="4">4 veces</option></select></div>
         <div class="field"><span class="lbl">Frutas y verduras</span>
           <label class="toggle"><input type="checkbox" id="sSplit"> Comprarlas en dos veces (día 1 y mitad de la quincena)</label></div>
-        <div class="field"><span class="lbl">No como</span><div class="checks" id="kindChecks"></div></div>
+      </div>
+      <div class="card stack" id="tasteCard">
+        <h2>Alergias y dieta</h2>
+        <p class="note">Lo que marques no sale en ninguna receta.</p>
+        <div id="sAllergy"></div>
+        <span class="lbl" style="font-weight:600">No como esta carne</span>
+        <div id="sKinds"></div>
+      </div>
+      <div class="card stack">
+        <h2>Lo que no te gusta</h2>
+        <p class="note">Si es solo un sabor, como el cilantro, la receta se hace sin eso.</p>
+        <div id="sDislike"></div>
       </div>
       <div class="card stack">
         <h2>Tu cocina</h2>
@@ -901,7 +913,8 @@ function render(){
   $("#mD").checked=S.settings.meals.D; $("#mA").checked=S.settings.meals.A; $("#mC").checked=S.settings.meals.C;
   $("#sTools").innerHTML = toolsHTML();
   $("#sRep").value = String(S.settings.maxRep); $("#sSplit").checked = S.settings.split;
-  $("#kindChecks").innerHTML = KINDS.map(([k,l])=>`<label class="toggle"><input type="checkbox" data-kind="${k}" ${S.settings.noKinds.includes(k)?"checked":""}> ${l}</label>`).join("");
+  $("#sAllergy").innerHTML = allergyTiles(); $("#sKinds").innerHTML = kindTiles(); $("#sDislike").innerHTML = dislikeTiles();
+  void KINDS.map(([k,l])=>`<label class="toggle"><input type="checkbox" data-kind="${k}" ${S.settings.noKinds.includes(k)?"checked":""}> ${l}</label>`).join("");
 }
 function leftoverNote(i){
   const P = S.plan, r = R[P[i].r]; const out = [];
@@ -1037,6 +1050,20 @@ function renderIngredients(){
     </div>`; }).join("");
 }
 
+/* Fichas con dibujo de alergias, carnes y gustos: las usan el asistente y Ajustes. */
+const allergyTiles = () => `<div class="foods">${ALLERGIES.map(a=>`<button class="food" data-allergy="${a.id}" aria-pressed="${(S.settings.allergies||[]).includes(a.id)}" aria-label="${esc(a.n)}"><span class="em" aria-hidden="true">${ALLERGY_EM[a.id]}</span><span class="fn">${esc(a.n)}</span></button>`).join("")}</div>`;
+const kindTiles = () => `<div class="foods">${KINDS.map(([k,l])=>`<button class="food" data-wkind="${k}" aria-pressed="${S.settings.noKinds.includes(k)}" aria-label="No como ${esc(l)}"><span class="em" aria-hidden="true">${KIND_EM[k]}</span><span class="fn">${esc(l)}</span></button>`).join("")}</div>`;
+const dislikeTiles = () => `<div class="foods">${DISLIKES.filter(id=>ING[id]).map(id=>{ const [em, nm] = FOOD[id] || ["🍽️", ING[id].n];
+  return `<button class="food" data-dislike="${id}" aria-pressed="${S.excluded.includes(id)}" aria-label="${S.excluded.includes(id)?"No me gusta":"Me gusta"}: ${esc(nm)}"><span class="em" aria-hidden="true">${em}</span><span class="fn">${esc(nm)}</span>${SOFT.has(id)?'<span class="tag">se quita de la receta</span>':""}</button>`; }).join("")}</div>`;
+// Un toque en una ficha de alergia, carne o gusto. Devuelve true si era una de esas.
+function toggleTaste(d){
+  if(d.allergy){ const a = S.settings.allergies || []; S.settings.allergies = a.includes(d.allergy) ? a.filter(x=>x!==d.allergy) : [...a, d.allergy]; }
+  else if(d.wkind){ const a = S.settings.noKinds; S.settings.noKinds = a.includes(d.wkind) ? a.filter(x=>x!==d.wkind) : [...a, d.wkind]; }
+  else if(d.dislike){ S.excluded = S.excluded.includes(d.dislike) ? S.excluded.filter(x=>x!==d.dislike) : [...S.excluded, d.dislike]; }
+  else return false;
+  save(); return true;
+}
+
 /* ---------- Asistente de inicio: una pregunta por pantalla ---------- */
 let pendingStore = null, wizStep = 0, wizOnlyStore = false;
 const W = () => S.settings;
@@ -1055,12 +1082,9 @@ const WIZ = [
   { t:"¿Qué comidas quieres planear?", sub:"Escoge una o varias.", ok: ()=> W().meals.D || W().meals.A || W().meals.C, err:"Escoge al menos una comida",
     body: ()=> `<div class="stack">${[["D","Desayuno","Arepa, calentado, huevos, avena…"],["A","Almuerzo","Frijoles, sancocho, sudados, arroz con pollo…"],["C","Cena","Algo más liviano o lo mismo del almuerzo"]].map(([k,n,d])=>`<button class="store-card" data-wmeal="${k}" aria-pressed="${!!W().meals[k]}"><b>${n}</b><span class="small muted">${d}</span></button>`).join("")}</div>` },
   { t:"¿Tienes alguna alergia o dieta?", sub:"Lo que marques no sale en ninguna receta. Si no tienes ninguna, sigue.",
-    body: ()=> `<div class="foods">${ALLERGIES.map(a=>`<button class="food" data-allergy="${a.id}" aria-pressed="${(W().allergies||[]).includes(a.id)}" aria-label="${esc(a.n)}"><span class="em" aria-hidden="true">${ALLERGY_EM[a.id]}</span><span class="fn">${esc(a.n)}</span></button>`).join("")}</div>
-      <h2 style="margin-top:8px">No como esta carne</h2>
-      <div class="foods">${KINDS.map(([k,l])=>`<button class="food" data-wkind="${k}" aria-pressed="${W().noKinds.includes(k)}" aria-label="No como ${esc(l)}"><span class="em" aria-hidden="true">${KIND_EM[k]}</span><span class="fn">${esc(l)}</span></button>`).join("")}</div>` },
+    body: ()=> allergyTiles() + `<h2 style="margin-top:8px">No como esta carne</h2>` + kindTiles() },
   { t:"¿Qué no te gusta?", sub:"Toca lo que no quieres en tu menú. Si es solo un sabor, como el cilantro, la receta se hace sin eso.",
-    body: ()=> `<div class="foods">${DISLIKES.filter(id=>ING[id]).map(id=>{ const [em, nm] = FOOD[id] || ["🍽️", ING[id].n];
-      return `<button class="food" data-dislike="${id}" aria-pressed="${S.excluded.includes(id)}" aria-label="${S.excluded.includes(id)?"No me gusta":"Me gusta"}: ${esc(nm)}"><span class="em" aria-hidden="true">${em}</span><span class="fn">${esc(nm)}</span>${SOFT.has(id)?'<span class="tag">se quita de la receta</span>':""}</button>`; }).join("")}</div>` },
+    body: ()=> dislikeTiles() },
   { t:"¿Qué hay en tu cocina?", sub:"Toca lo que tienes. Las recetas que necesitan algo que no tienes no salen.",
     body: ()=> `<div class="tools">${toolsHTML()}</div>` },
   { t:"¿Cuánto quieres gastar?", sub:"Si pones un límite, la app busca platos que quepan. Si no, déjalo vacío.",
@@ -1107,9 +1131,7 @@ document.getElementById("wizBody").addEventListener("click", e=>{
   if(d.wset){ W()[d.wset] = +d.v; }
   else if(d.wstep){ const k = d.wstep, lim = k==="days" ? [1,31] : [1,8]; W()[k] = Math.min(lim[1], Math.max(lim[0], W()[k] + (+d.v))); }
   else if(d.wmeal){ W().meals[d.wmeal] = !W().meals[d.wmeal]; }
-  else if(d.allergy){ const a = W().allergies = W().allergies || []; W().allergies = a.includes(d.allergy) ? a.filter(x=>x!==d.allergy) : [...a, d.allergy]; }
-  else if(d.wkind){ const a = W().noKinds; W().noKinds = a.includes(d.wkind) ? a.filter(x=>x!==d.wkind) : [...a, d.wkind]; }
-  else if(d.dislike){ S.excluded = S.excluded.includes(d.dislike) ? S.excluded.filter(x=>x!==d.dislike) : [...S.excluded, d.dislike]; }
+  else if(toggleTaste(d)){ /* alergia, carne o gusto */ }
   else return;   // supermercado y aparatos los maneja el clic general
   e.stopPropagation(); save(); renderStart();
 });
@@ -1137,9 +1159,10 @@ function openRecipe(id){
 $("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet"||e.target.id==="closeSheet") $("#sheet").hidden=true; });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden=true; });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays],[data-tool],[data-store-go]"); if(!t) return;
+  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays],[data-tool],[data-store-go],[data-gotaste]"); if(!t) return;
   const d = t.dataset;
   if(d.store){ pendingStore = d.store; renderStart(); return; }
+  if(d.gotaste){ showView("settings"); document.getElementById("tasteCard").scrollIntoView({block:"start"}); window.scrollBy(0,-120); return; }
   if(d.gostart){ openStart(d.gostart !== "todo"); return; }
   if(d.storeGo){ S.settings.store = d.storeGo; S.checked = {}; save(); regenerate(false); showView("menu"); toast(`Tu mercado en ${STORE_N[d.storeGo]}: ${money(costOf(S.plan).total)}`); return; }
   if(d.tool){ if(t.disabled) return; S.settings.tools = {...(S.settings.tools||{}), [d.tool]: !hasTool(d.tool)}; save();
@@ -1163,6 +1186,14 @@ document.addEventListener("click", e=>{
   else if(d.brand){ showView("products"); $("#prodSearch").value = ING[d.brand].n; renderIngredients(); }
 });
 $("#prodSearch").addEventListener("input", renderIngredients);
+// fichas de gustos en Ajustes: guardar y ajustar el menú al momento
+["sAllergy","sKinds","sDislike"].forEach(id=>document.getElementById(id).addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b || !toggleTaste(b.dataset)) return; e.stopPropagation();
+  const y = window.scrollY;
+  if(S.plan.some(s=>s.r && !recipeOk(R[s.r]))){ S.plan.forEach(s=>{ if(s.r && !recipeOk(R[s.r])) s.lock=false; }); regenerate(true); toast("Ajusté el menú"); }
+  else { render(); toast(b.getAttribute("aria-pressed")==="true" ? "Listo" : "Guardado"); }
+  window.scrollTo(0, y);
+}));
 $("#goOrder").addEventListener("click", ()=>{ showView("settings"); $("#secOrderCard").scrollIntoView(); });
 document.addEventListener("change", e=>{
   const t=e.target, d=t.dataset, st=S.settings;
