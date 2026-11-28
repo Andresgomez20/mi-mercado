@@ -607,18 +607,19 @@ function buildOptions(){
       OPTS[st][ing.id] = list; } }
 }
 // El producto a comprar para cubrir "need": el elegido, o el que cuesta menos en total (empaques completos).
-function pickProduct(ingId, need, store){
+function pickProduct(ingId, need, store, fallback){
   store = store || curStore();
   const list = isAuto(store) && CATALOGS[store] ? opts(ingId, store) : [];
   if(!list.length){
-    if(store === "d1") return null;
+    if(store === "d1" || !fallback) return null;
     const mp = manualProduct(store, ingId); if(mp) return mp;
     const d = pickProduct(ingId, need, "d1"); return d ? {...d, fallback:true} : null; }
   const opts_ = list; const ch = choiceOf(store)[ingId];
   const chosen = ch && opts_.find(p=>p.id===ch);
   const cost = p => packsFor(need, p) * priceOf(p);
   if(chosen) return chosen;
-  const ing = ING[ingId]; const pref = ing.prefer ? opts_.filter(p=>ing.prefer.test(p.n)) : [];
+  const ing = ING[ingId]; const prefRe = store==="d1" ? ing.prefer : ((RULES[ingId]||{}).prefer || ing.prefer);
+  const pref = prefRe ? opts_.filter(p=>prefRe.test(p.n)) : [];
   const pool = pref.length ? pref : opts_;
   let best = pool[0], bc = cost(best);
   for(const p of pool){ const c = cost(p); if(c < bc){ best = p; bc = c; } }
@@ -631,7 +632,7 @@ function recipeOk(r, ignoreOff){
   return r.i.every(([iid])=>{ const ing = ING[iid]; if(!ing) return false;
     if(S.excluded.includes(iid)) return false;
     if(ing.kind && S.settings.noKinds.includes(ing.kind)) return false;
-    return opts(iid).length > 0 || opts(iid, "d1").length > 0; });
+    return ing.basic || opts(iid).length > 0; });
 }
 const groupOn = r => (S.settings.groups||{})[r.g||"trad"] !== false;
 function candidates(meal){ return RECIPES.filter(r=>r.t.includes(meal) && groupOn(r) && recipeOk(r)); }
@@ -645,8 +646,10 @@ function needs(plan){ // clave: ingrediente o ingrediente#2 (segunda compra de f
   return n;
 }
 function costOf(plan, store){
+  // La tienda elegida usa solo sus productos. Al comparar con otra tienda, lo que esa no tenga se cuenta con D1 y se marca.
+  const fb = !!store && store !== curStore();
   const n = needs(plan); let total = 0; const lines = [];
-  for(const k in n){ const iid = k.split("#")[0]; const ing = ING[iid]; const p = pickProduct(iid, n[k], store); if(!p) continue;
+  for(const k in n){ const iid = k.split("#")[0]; const ing = ING[iid]; const p = pickProduct(iid, n[k], store, fb); if(!p) continue;
     const packs = packsFor(n[k], p); const price = priceOf(p); const line = Math.round(packs*price);
     const counts = (!ing.basic || S.buyBasic[iid]) && !S.have[k];
     if(counts) total += line;
@@ -878,8 +881,8 @@ function cheaperElsewhere(l){ // ¿otra tienda con precio anotado sale más bara
 }
 function renderCompare(){
   const rows = compareStores(); const cur = curStore();
-  if(isAuto(cur) && CATALOGS[cur]){ const c = costOf(S.plan, cur).lines.filter(l=>l.counts); const fb = c.filter(l=>l.p.fallback).length;
-    $("#storeNote").textContent = `Precios de la web de ${STORE_N[cur]}, actualizados ${ago(CATALOGS[cur].updated)}.` + (fb ? ` ${fb} producto${fb>1?"s":""} no está${fb>1?"n":""} en ${STORE_N[cur]}: se cuenta${fb>1?"n":""} con el precio de D1.` : ""); }
+  if(isAuto(cur) && CATALOGS[cur]){ const off = RECIPES.filter(r=>groupOn(r) && !S.offRecipes.includes(r.id) && !recipeOk(r,true)).length;
+    $("#storeNote").textContent = `Todo el menú usa productos de ${STORE_N[cur]}, con los precios de su web (actualizados ${ago(CATALOGS[cur].updated)}).` + (off ? ` ${off} receta${off>1?"s quedan":" queda"} por fuera porque ${STORE_N[cur]} no vende en su web algún ingrediente.` : ""); }
   else { const c = costOf(S.plan, cur).lines.filter(l=>l.counts); const n = c.filter(l=>!l.p.fallback).length;
     $("#storeNote").innerHTML = `Precios de ${STORE_N[cur]}: ${n} de ${c.length} productos de este menú tienen precio anotado; el resto se cuenta con el de D1. <button class="link-btn" data-refit="1">Ajustar el menú a ${STORE_N[cur]}</button>`; }
   $("#t-list").textContent = "Lista para " + STORE_N[cur];
@@ -908,7 +911,7 @@ function itemHTML(l){
            ${l.p.fallback?`<span class="small" style="color:var(--warn)">${isAuto(curStore())?"no está en "+STORE_N[curStore()]+": precio de D1":"sin precio de "+STORE_N[curStore()]+": uso el de D1"}</span>`:`<span class="small muted">anotado por ti</span>`}`
         : `<input class="price-in ${sp?"fixed":""}" type="text" inputmode="numeric" data-price="${l.p.id}" value="${l.price.toLocaleString("es-CO")}" aria-label="Precio de ${esc(l.p.n)}">
            ${sp?`<span class="small" style="color:var(--warn)">precio de tienda · web ${money(l.p.price)}</span>`:""}`}
-      ${(()=>{ const b = cheaperElsewhere(l); return b ? `<span class="small" style="color:var(--accent)">En ${esc(b.st)}: ${money(b.c)}</span>` : ""; })()}
+      ${(()=>{ const b = cheaperElsewhere(l); return b ? `<span class="small" style="color:var(--accent)">Más barato en ${esc(b.st)}: ${money(b.c)} (ahorras ${money(l.line-b.c)})</span>` : ""; })()}
       ${l.p.list?`<span class="was">${money(l.p.list)}</span><span class="save">Ahorras ${money((l.p.list-l.p.price)*l.packs)}</span>`:""}
       <b class="num">${l.counts?money(l.line):"no suma"}</b>
     </div></div>`;
@@ -1065,7 +1068,7 @@ Promise.all([getJSON("data/d1.json"), import("./scripts/reglas.mjs").catch(()=>n
   if(missing.length){ $("#loadError").hidden=false; $("#loadError").textContent = "D1 no tiene en la web ahora: "+missing.join(", ")+". Las recetas que los llevan quedan fuera del menú."; }
   if((Date.now()-new Date(data.updated))/864e5 > 3){ $("#loadError").hidden=false; $("#loadError").textContent += " Los precios tienen más de 3 días."; }
   if(!S.started){ render(); openStart(); return; }
-  if(!S.plan.length || S.plan.some(s=>s.r && !R[s.r])) regenerate(false); else render();
+  if(!S.plan.length || S.plan.some(s=>s.r && (!R[s.r] || !recipeOk(R[s.r])))) regenerate(true); else render();
 }).catch(()=>{
   $("#loadError").hidden=false; $("#loadError").textContent = "No pude cargar los precios de D1 (data/d1.json). Abre la app desde su dirección web, no como archivo.";
 });

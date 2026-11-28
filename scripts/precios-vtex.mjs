@@ -7,8 +7,8 @@ import { writeFile, mkdir } from "node:fs/promises";
 import { RULES, PETS } from "./reglas.mjs";
 
 const STORES = {
-  euro:     { n: "Euro",     host: "www.eurosupermercados.com.co", dept: 1,       keep: /abarrote|dulces|panader|pollo|carne|carnicer|l[aá]cteo|charcut|refrigerad|congelad|fruver/i },
-  jumbo:    { n: "Jumbo",    host: "www.jumbocolombia.com",        dept: 2000001, keep: /l[aá]cteo|carne|pollo|pescad|fruta|verdura|charcut|dulces|despensa|panader|congelad|desayuno|granos|enlatad|salsa|aceite|arroz|harina|caf[eé]/i, drop: /vino|licor|cigarr|aseo|cuidado|belleza|mascota|beb[eé]/i },
+  euro:     { n: "Euro",     host: "www.eurosupermercados.com.co", dept: 1,       keep: /abarrote|gran consumo|dulces|panader|pollo|carne|carnicer|l[aá]cteo|charcut|refrigerad|congelad|fruver/i },
+  jumbo:    { n: "Jumbo",    host: "www.jumbocolombia.com",        dept: 2000001, keep: /l[aá]cteo|carne|pollo|pescad|fruta|verdura|charcut|dulces|despensa|panader|congelad|desayuno|granos|enlatad|salsa|aceite|arroz|harina|caf[eé]|platos preparados|pasabocas/i, drop: /vino|licor|cigarr|aseo|cuidado|belleza|mascota|beb[eé]/i },
   olimpica: { n: "Olímpica", host: "www.olimpica.com", search: true },
 };
 // Palabras para buscar en Olímpica (una por consulta, sin espacios ni parámetros)
@@ -89,6 +89,7 @@ if (cfg.search) {
 const seen = new Set(); items = items.filter(x => !seen.has(x.id) && seen.add(x.id));
 // Solo se guardan los productos que corresponden a algún ingrediente: el archivo queda liviano para el celular.
 const all = items.length;
+if (process.env.TODO) await writeFile(new URL(`../data/${key}-todo.json`, import.meta.url), JSON.stringify({ items })); // para revisar reglas (no se sube)
 items = items.filter(p => !PETS.test(p.n) && Object.values(RULES).some(r => r && r.mc.test(p.n) && !(r.nc && r.nc.test(p.n))));
 console.log(`${items.length} de ${all} productos sirven para las recetas`);
 await mkdir(new URL("../data/", import.meta.url), { recursive: true });
