@@ -103,6 +103,11 @@ main .wrap { padding-block: 16px 24px; }
 .field input[type="text"], .field input[type="date"], .field select, .search { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); min-height: 44px; width: 100%; }
 textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font: 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.store-card { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.store-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.store-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.store-card b { font-family: var(--font-display); font-size: 20px; }
+body.starting .tabs, body.starting .top { display: none; }
 .mgrid { display: grid; grid-template-columns: 80px minmax(0,1fr) 90px 110px; gap: 8px; align-items: end; }
 .mgrid input { min-width: 0; }
 .mstore { padding-bottom: 12px; }
@@ -131,7 +136,7 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
   <div class="wrap">
     <div class="top-row">
       <div>
-        <div class="small muted" id="periodLabel">Quincena</div>
+        <div class="small muted" id="periodLabel">Mercado</div>
         <div class="total num" id="totalLabel">$0</div>
       </div>
       <div style="text-align:right">
@@ -140,6 +145,7 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
       </div>
     </div>
     <div class="bar" id="bar"><span style="width:0"></span></div>
+    <div class="top-row small"><span id="storeLine" class="muted"></span><button class="link-btn" data-gostart="1">Cambiar supermercado</button></div>
   </div>
 </header>
 
@@ -147,12 +153,30 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
   <div class="wrap">
     <div id="loadError" class="notice" hidden style="margin-bottom:12px"></div>
 
+    <section class="view stack" id="view-start" hidden aria-labelledby="t-start">
+      <h1 id="t-start">¿Dónde vas a hacer el mercado?</h1>
+      <p class="note">Escoge el supermercado y la app arma el menú, la lista y el costo con sus precios. Puedes volver aquí cuando quieras y cambiarlo.</p>
+      <div id="startStores" class="stack"></div>
+      <div class="card stack">
+        <h2>Tu mercado</h2>
+        <div class="field"><span class="lbl">Para cuántos días</span>
+          <div class="checks" id="wDaysQuick"></div>
+          <label class="small" for="wDays">O escribe los días (1 a 31)</label><input type="number" id="wDays" min="1" max="31" inputmode="numeric" style="max-width:120px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)"></div>
+        <div class="grid2">
+          <div class="field"><label for="wPeople">Personas que comen</label><select id="wPeople"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+          <div class="field"><label for="wBudget">Presupuesto máximo (opcional)</label><input type="text" inputmode="numeric" id="wBudget" placeholder="Sin límite"></div>
+        </div>
+        <div class="field"><span class="lbl">Comidas</span><div class="checks">
+          <label class="toggle"><input type="checkbox" id="wD"> Desayuno</label><label class="toggle"><input type="checkbox" id="wA"> Almuerzo</label><label class="toggle"><input type="checkbox" id="wC"> Cena</label></div></div>
+      </div>
+      <button class="btn primary" id="startGo">Armar mi mercado</button>
+    </section>
+
     <section class="view stack" id="view-menu" aria-labelledby="t-menu">
       <div class="top-row">
         <h1 id="t-menu">Menú</h1>
         <button class="btn primary small" id="regen">Armar otro menú</button>
       </div>
-      <div class="field"><span class="lbl">Precios de</span><div class="checks" id="storePickMenu"></div></div>
       <p class="note" id="storeNote"></p>
       <p class="note">Fija con el candado lo que quieras conservar; “Cambiar” trae otro plato. Toca un plato para ver la receta.</p>
       <div id="days" class="stack"></div>
@@ -163,8 +187,7 @@ textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(
         <h1 id="t-list">Lista para D1</h1>
         <button class="btn small" id="copyList">Copiar lista</button>
       </div>
-      <p class="note">Marca lo que echas al carrito. Si en la tienda el precio es otro, corrígelo: queda guardado. En Éxito y Carulla los precios los anotas tú.</p>
-      <div class="field"><span class="lbl">¿Dónde vas a comprar?</span><div class="checks" id="storePick"></div></div>
+      <p class="note">Marca lo que echas al carrito. Si en la tienda el precio es otro, corrígelo: queda guardado para la próxima vez.</p>
       <div class="card stack"><h2>Comparar tiendas</h2><div id="compareRows"></div></div>
       <div class="card top-row"><span>En el carrito</span><b class="num" id="cartTotal">$0</b></div>
       <div id="freshNote" class="notice" hidden></div>
@@ -533,7 +556,7 @@ function defaults(){
     settings:{budget:400000, people:2, start:today(), days:15, meals:{D:false,A:true,C:true}, maxRep:2, noKinds:[], split:false, groups:{trad:true, tasty:true, dulce:true}},
     choice:{},      // ingrediente → id de producto D1 elegido (si no: automático)
     storePrice:{},  // id producto D1 → {price, date} corregido en la tienda
-    manual:{exito:{}, carulla:{}}, // tienda → ingrediente → {brand, size, price, date} anotados por ti
+    manual:{}, // tienda → ingrediente → {brand, size, price, date} anotados por ti (si un producto no está en la web)
     excluded:[], offRecipes:[], plan:[], checked:{}, have:{}, buyBasic:{}, createdAt:null
   };
 }
@@ -544,37 +567,59 @@ function load(){
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 let S = load();
-/* Tiendas: D1 trae precios automáticos de su web. Éxito y Carulla no permiten leer sus precios con
-   programas (Éxito bloquea con Cloudflare; Carulla prohíbe /api/ en robots.txt), así que ahí se anotan a mano. */
-const STORES = [{id:"d1", n:"D1", auto:true}, {id:"exito", n:"Éxito"}, {id:"carulla", n:"Carulla"}];
+/* Tiendas. D1: catálogo público de su tienda online (data/d1.json). Carulla: datos para buscadores (schema.org)
+   de sus páginas de producto, que su robots.txt permite leer (data/carulla.json). */
+const STORES = [{id:"d1", n:"D1", auto:true, src:"d1.com.co"}, {id:"euro", n:"Euro", auto:true, src:"eurosupermercados.com.co"},
+  {id:"jumbo", n:"Jumbo", auto:true, src:"jumbocolombia.com"}, {id:"carulla", n:"Carulla", auto:true, src:"carulla.com"}];
+let RULES = {}, PETS = /$^/, CATS = {}, GPU = {};   // reglas para tiendas que no son D1 (scripts/reglas.mjs)
+const isAuto = st => !!(STORES.find(x=>x.id===st)||{}).auto;
 const STORE_N = Object.fromEntries(STORES.map(x=>[x.id,x.n]));
 const curStore = () => STORE_N[S.settings.store] ? S.settings.store : "d1";
 function manualOf(store, ingId){ const m = ((S.manual||{})[store]||{})[ingId]; return m && m.size>0 && m.price>0 ? m : null; }
 function manualProduct(store, ingId){ const m = manualOf(store, ingId); if(!m) return null; const ing = ING[ingId];
   return {id:store+":"+ingId, n:ing.n+(m.brand?" "+m.brand:""), brand:m.brand||STORE_N[store], size:m.size, unit:ing.unit, price:m.price, manual:true, store, cat:""}; }
-let CATALOG = null, OPTIONS = {};   // ingrediente → [productos D1 que coinciden]
+let CATALOG = null; const CATALOGS = {}; let OPTS = {};   // tienda → ingrediente → [productos que coinciden]
+const catStore = st => CATALOGS[st] ? st : "d1";
+const opts = (ingId, st) => ((OPTS[catStore(st || curStore())]||{})[ingId]) || [];
+const choiceOf = st => { S.choice = S.choice || {}; return (S.choice[st] = S.choice[st] || {}); };
+const allItems = () => Object.values(CATALOGS).flatMap(c=>c.items);
 
 /* ---------- Catálogo ---------- */
+// Cuántos "empaques" se compran: por peso, en pasos de 0,1 (100 g de un kilo); si no, empaques enteros.
+const packsFor = (need, p) => p.weight ? Math.max(0.1, Math.ceil(need/p.size*10 - 1e-9)/10) : Math.max(1, Math.ceil(need/p.size - 1e-9));
 function priceOf(p){ if(p.manual) return p.price; const sp = S.storePrice[p.id]; return sp ? sp.price : p.price; }
 function buildOptions(){
-  OPTIONS = {};
-  for(const ing of INGREDIENTS){
-    OPTIONS[ing.id] = CATALOG.items.filter(p => p.avail && p.size && p.unit===ing.unit && ing.match.test(p.n))
-      .sort((a,b)=> priceOf(a)/a.size - priceOf(b)/b.size);
-  }
+  OPTS = {};
+  for(const st in CATALOGS){ OPTS[st] = {};
+    for(const ing of INGREDIENTS){
+      let list;
+      if(st==="d1") list = CATALOGS[st].items.filter(p => p.avail && p.size && p.unit===ing.unit && ing.match.test(p.n));
+      else { const r = RULES[ing.id]; if(!r){ OPTS[st][ing.id] = []; continue; }
+        list = CATALOGS[st].items.filter(p => p.avail && p.size && r.mc.test(p.n) && !(r.nc && r.nc.test(p.n)) && !(r.nc2 && r.nc2.test(p.n)) && !PETS.test(p.n)
+            && (!r.cat || CATS[r.cat].test((p.cat||"")+" "+(p.sub||""))) && (p.unit===ing.unit || (ing.unit==="und" && p.unit==="g" && GPU[ing.id])))
+          // vendido por kilo pero la receta cuenta unidades (aguacate, banano...): se pasa a unidades aproximadas
+          .map(p => p.unit===ing.unit ? p : {...p, size: p.size / GPU[ing.id], unit: "und", approx: true}); }
+      list.sort((a,b)=> priceOf(a)/a.size - priceOf(b)/b.size);
+      // Descarta precios absurdamente bajos (errores de la web: Jumbo tenía 60 huevos a $4.890 junto a los mismos a $31.490):
+      // menos de un tercio del precio por gramo o unidad típico (mediana) de ese ingrediente en la tienda.
+      if(st!=="d1" && list.length >= 3){ const med = priceOf(list[Math.floor(list.length/2)]) / list[Math.floor(list.length/2)].size;
+        list = list.filter(p => priceOf(p)/p.size >= med/3); }
+      OPTS[st][ing.id] = list; } }
 }
 // El producto a comprar para cubrir "need": el elegido, o el que cuesta menos en total (empaques completos).
 function pickProduct(ingId, need, store){
   store = store || curStore();
-  if(store !== "d1"){ const mp = manualProduct(store, ingId); if(mp) return mp;
+  const list = isAuto(store) && CATALOGS[store] ? opts(ingId, store) : [];
+  if(!list.length){
+    if(store === "d1") return null;
+    const mp = manualProduct(store, ingId); if(mp) return mp;
     const d = pickProduct(ingId, need, "d1"); return d ? {...d, fallback:true} : null; }
-  const opts = OPTIONS[ingId] || [];
-  if(!opts.length) return null;
-  const chosen = S.choice[ingId] && opts.find(p=>p.id===S.choice[ingId]);
-  const cost = p => Math.max(1, Math.ceil(need/p.size - 1e-9)) * priceOf(p);
+  const opts_ = list; const ch = choiceOf(store)[ingId];
+  const chosen = ch && opts_.find(p=>p.id===ch);
+  const cost = p => packsFor(need, p) * priceOf(p);
   if(chosen) return chosen;
-  const ing = ING[ingId]; const pref = ing.prefer ? opts.filter(p=>ing.prefer.test(p.n)) : [];
-  const pool = pref.length ? pref : opts;
+  const ing = ING[ingId]; const pref = ing.prefer ? opts_.filter(p=>ing.prefer.test(p.n)) : [];
+  const pool = pref.length ? pref : opts_;
   let best = pool[0], bc = cost(best);
   for(const p of pool){ const c = cost(p); if(c < bc){ best = p; bc = c; } }
   return best;
@@ -586,12 +631,12 @@ function recipeOk(r, ignoreOff){
   return r.i.every(([iid])=>{ const ing = ING[iid]; if(!ing) return false;
     if(S.excluded.includes(iid)) return false;
     if(ing.kind && S.settings.noKinds.includes(ing.kind)) return false;
-    return (OPTIONS[iid]||[]).length > 0; });
+    return opts(iid).length > 0 || opts(iid, "d1").length > 0; });
 }
 const groupOn = r => (S.settings.groups||{})[r.g||"trad"] !== false;
 function candidates(meal){ return RECIPES.filter(r=>r.t.includes(meal) && groupOn(r) && recipeOk(r)); }
 function half(slot){ return S.settings.split && slot.d >= Math.ceil(S.settings.days/2) ? 2 : 1; }
-function isFresh(ingId){ const o = OPTIONS[ingId]; return o && o[0] && o[0].cat === "Frutas y verduras"; }
+function isFresh(ingId){ return SEC_OF[ingId] === "fruver"; }
 
 function needs(plan){ // clave: ingrediente o ingrediente#2 (segunda compra de frescos)
   const n = {}; const ppl = S.settings.people;
@@ -602,7 +647,7 @@ function needs(plan){ // clave: ingrediente o ingrediente#2 (segunda compra de f
 function costOf(plan, store){
   const n = needs(plan); let total = 0; const lines = [];
   for(const k in n){ const iid = k.split("#")[0]; const ing = ING[iid]; const p = pickProduct(iid, n[k], store); if(!p) continue;
-    const packs = Math.max(1, Math.ceil(n[k]/p.size - 1e-9)); const price = priceOf(p); const line = packs*price;
+    const packs = packsFor(n[k], p); const price = priceOf(p); const line = Math.round(packs*price);
     const counts = (!ing.basic || S.buyBasic[iid]) && !S.have[k];
     if(counts) total += line;
     lines.push({key:k, ing, p, need:n[k], packs, price, line, counts, second:k.endsWith("#2")});
@@ -674,9 +719,10 @@ function swapSlot(i){
 }
 // Costo aproximado de un plato por persona con los precios de la tienda elegida (precio por gramo o unidad, sin redondear empaques).
 function perPlate(r, store){ store = store || curStore();
-  return r.i.reduce((a,[iid,q])=>{ const ing=ING[iid]; const o=OPTIONS[iid]; if(!o||!o.length||ing.basic) return a;
-    const mp = store!=="d1" && manualProduct(store, iid);
-    const p = mp || (S.choice[iid] && o.find(x=>x.id===S.choice[iid])) || o[0]; return a + q*priceOf(p)/p.size; }, 0); }
+  return r.i.reduce((a,[iid,q])=>{ const ing=ING[iid]; if(ing.basic) return a;
+    const o = isAuto(store) ? opts(iid, store) : [];
+    const p = (o.length ? (o.find(x=>x.id===choiceOf(store)[iid]) || o[0]) : null) || manualProduct(store, iid) || opts(iid,"d1")[0];
+    return p ? a + q*priceOf(p)/p.size : a; }, 0); }
 
 /* ---------- Formato ---------- */
 function fmtQty(q, unit){
@@ -700,14 +746,16 @@ function render(){
   if(!CATALOG) return;
   const {total, lines} = costOf(S.plan); const budget = S.settings.budget;
   $("#totalLabel").textContent = money(total);
-  $("#budgetLabel").textContent = "de " + money(budget);
+  $("#budgetLabel").textContent = S.settings.noBudget ? "sin límite de presupuesto" : "de " + money(budget);
   $("#bar").classList.toggle("over", total>budget);
   $("#bar").firstElementChild.style.width = (budget ? Math.min(100,total/budget*100) : 0)+"%";
   const chip = $("#statusChip");
-  if(total>budget){ chip.className="chip bad"; chip.textContent="Te pasas por "+money(total-budget); }
+  if(S.settings.noBudget){ chip.className="chip"; chip.textContent=STORE_N[curStore()]; }
+  else if(total>budget){ chip.className="chip bad"; chip.textContent="Te pasas por "+money(total-budget); }
   else if(total>budget*.95){ chip.className="chip warn"; chip.textContent="Justo: sobran "+money(budget-total); }
   else { chip.className="chip"; chip.textContent="Sobran "+money(budget-total); }
   const end = dayDate(S.settings.days-1);
+  $("#storeLine").textContent = "Comprando en " + STORE_N[curStore()];
   $("#periodLabel").textContent = dayDate(0).toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" al "+end.toLocaleDateString("es-CO",{day:"numeric",month:"short"})+" · "+S.settings.people+" pers.";
 
   // Menú
@@ -750,7 +798,8 @@ function render(){
   renderSecOrder();
 
   // Marcas
-  $("#catalogInfo").textContent = `Precios de la web de D1 (d1.com.co), actualizados ${ago(CATALOG.updated)} · ${CATALOG.items.length} productos. Por defecto la app elige la marca y el tamaño que te salen más baratos para lo que necesitas; aquí puedes fijar tu marca.`;
+  { const st = curStore(), c = CATALOGS[st];
+    $("#catalogInfo").textContent = (c && isAuto(st) ? `Precios de la web de ${STORE_N[st]} (${STORES.find(x=>x.id===st).src}), actualizados ${ago(c.updated)} · ${c.items.length} productos.` : `${STORE_N[st]} no publica precios que se puedan leer: anota los tuyos abajo; lo que falte se estima con D1.`) + " Por defecto la app elige la marca y el tamaño que te salen más baratos para lo que necesitas; aquí puedes fijar tu marca."; }
   renderIngredients();
 
   // Recetas
@@ -762,7 +811,7 @@ function render(){
       <label class="toggle"><input type="checkbox" data-rec="${r.id}" ${on?"checked":""}> En menú</label></div>`; }).join("") : ""); }).join("");
 
   // Ajustes
-  $("#sBudget").value = S.settings.budget.toLocaleString("es-CO");
+  $("#sBudget").value = S.settings.noBudget ? "" : S.settings.budget.toLocaleString("es-CO");
   $("#sPeople").value = String(S.settings.people); $("#sStart").value = S.settings.start; $("#sDays").value = String(S.settings.days);
   $("#mD").checked=S.settings.meals.D; $("#mA").checked=S.settings.meals.A; $("#mC").checked=S.settings.meals.C;
   $("#sRep").value = String(S.settings.maxRep); $("#sSplit").checked = S.settings.split;
@@ -791,7 +840,10 @@ function renderSecOrder(){
 }
 // Compara cada tienda contra D1 solo en los productos que tienen precio anotado en esa tienda.
 function compareStores(){
-  const d1 = costOf(S.plan, "d1"); const rows = [{id:"d1", total:d1.total, note:"Precios automáticos de la web de D1"}];
+  const d1 = costOf(S.plan, "d1"); const rows = [];
+  for(const st of STORES.filter(x=>x.auto && CATALOGS[x.id])){ const c = st.id==="d1" ? d1 : costOf(S.plan, st.id);
+    const fb = c.lines.filter(l=>l.counts && l.p.fallback).length;
+    rows.push({id:st.id, auto:true, total:c.total, note:`Precios de la web${fb?` · ${fb} producto${fb>1?"s":""} con precio de D1`:""}`}); }
   for(const st of STORES.filter(x=>!x.auto)){
     const c = costOf(S.plan, st.id); const priced = c.lines.filter(l=>l.counts && !l.p.fallback); const all = c.lines.filter(l=>l.counts);
     const sub = priced.reduce((a,l)=>a+l.line,0);
@@ -803,42 +855,41 @@ function compareStores(){
 function cheaperElsewhere(l){ // ¿otra tienda con precio anotado sale más barata para este producto?
   let best = null;
   for(const st of STORES){ if(st.id===curStore()) continue;
-    const p = st.auto ? pickProduct(l.ing.id, l.need, "d1") : manualProduct(st.id, l.ing.id); if(!p) continue;
-    const c = Math.max(1, Math.ceil(l.need/p.size - 1e-9)) * priceOf(p);
+    const p = st.auto ? (CATALOGS[st.id] && opts(l.ing.id, st.id).length ? pickProduct(l.ing.id, l.need, st.id) : null) : manualProduct(st.id, l.ing.id); if(!p) continue;
+    const c = packsFor(l.need, p) * priceOf(p);
     if(c < l.line - 1 && (!best || c < best.c)) best = {st:st.n, c}; }
   return best;
 }
 function renderCompare(){
   const rows = compareStores(); const cur = curStore();
-  const pickHTML = STORES.map(st=>`<button class="btn small ${st.id===cur?"primary":""}" data-store="${st.id}" aria-pressed="${st.id===cur}">${esc(st.n)}</button>`).join("");
-  $("#storePick").innerHTML = pickHTML; $("#storePickMenu").innerHTML = pickHTML;
-  if(cur==="d1") $("#storeNote").textContent = "Precios automáticos de la web de D1.";
+  if(isAuto(cur) && CATALOGS[cur]){ const c = costOf(S.plan, cur).lines.filter(l=>l.counts); const fb = c.filter(l=>l.p.fallback).length;
+    $("#storeNote").textContent = `Precios de la web de ${STORE_N[cur]}, actualizados ${ago(CATALOGS[cur].updated)}.` + (fb ? ` ${fb} producto${fb>1?"s":""} no está${fb>1?"n":""} en ${STORE_N[cur]}: se cuenta${fb>1?"n":""} con el precio de D1.` : ""); }
   else { const c = costOf(S.plan, cur).lines.filter(l=>l.counts); const n = c.filter(l=>!l.p.fallback).length;
     $("#storeNote").innerHTML = `Precios de ${STORE_N[cur]}: ${n} de ${c.length} productos de este menú tienen precio anotado; el resto se cuenta con el de D1. <button class="link-btn" data-refit="1">Ajustar el menú a ${STORE_N[cur]}</button>`; }
   $("#t-list").textContent = "Lista para " + STORE_N[cur];
   $("#compareRows").innerHTML = rows.map(r=>{
-    if(r.id==="d1") return `<div class="opt" style="grid-template-columns:1fr auto"><span><b>D1</b><br><span class="small muted">${r.note}</span></span><b class="num">${money(r.total)}</b></div>`;
+    if(r.auto) return `<div class="opt" style="grid-template-columns:1fr auto"><span><b>${STORE_N[r.id]}${r.id===cur?" (la tuya)":""}</b><br><span class="small muted">${r.note}</span></span><b class="num">${money(r.total)}</b></div>`;
     const n = STORE_N[r.id];
-    if(!r.priced) return `<div class="opt" style="grid-template-columns:1fr auto"><span><b>${n}</b><br><span class="small muted">Aún no anotas precios de ${n}. Hazlo en la pestaña Marcas o eligiendo ${n} arriba.</span></span><span class="muted">—</span></div>`;
+    if(!r.priced) return `<div class="opt" style="grid-template-columns:1fr auto"><span><b>${n}</b><br><span class="small muted">${n} no publica precios que se puedan leer. Si compras ahí, anota los tuyos en la pestaña Marcas.</span></span><span class="muted">—</span></div>`;
     const diff = r.sub - r.d1sub;
     return `<div class="opt" style="grid-template-columns:1fr auto"><span><b>${n}</b><br><span class="small muted">${r.priced} de ${r.all} productos con precio. En esos: ${n} ${money(r.sub)} y D1 ${money(r.d1sub)}.</span><br>
       <span class="small" style="color:${diff>0?"var(--bad)":"var(--accent)"}">${diff>0?`${n} sale ${money(diff)} más caro`:diff<0?`${n} sale ${money(-diff)} más barato`:"Igual"}</span></span>
       <b class="num">${money(r.total)}${r.priced<r.all?"*":""}</b></div>`; }).join("")
-    + (rows.some(r=>r.id!=="d1" && r.priced && r.priced<r.all) ? `<p class="note">* Total estimado: lo que no tiene precio anotado se cuenta con el precio de D1.</p>` : "");
+    + (rows.some(r=>!r.auto && r.priced && r.priced<r.all) ? `<p class="note">* Total estimado: lo que no tiene precio anotado se cuenta con el precio de D1.</p>` : "");
 }
 function itemHTML(l){
   const k=l.key, done=!!S.checked[k], have=!!S.have[k], off=!l.counts, sp=S.storePrice[l.p.id];
   return `<div class="item ${done?"done":""} ${off?"off":""}">
     <input type="checkbox" id="ck-${k}" data-check="${k}" ${done?"checked":""} aria-label="En el carrito: ${esc(l.p.n)}">
     <div class="item-name"><div class="brand">${esc(l.p.brand)}</div><label for="ck-${k}"><b>${esc(l.p.n)}</b></label><br>
-      <span class="small muted num">${l.packs} × · usas ${fmtQty(l.need,l.p.unit)} de ${fmtQty(l.packs*l.p.size,l.p.unit)} · ${perUnit(l.p)}</span><br>
+      <span class="small muted num">${l.p.weight ? "Pide " + fmtQty(l.packs*l.p.size, l.p.unit) + " · " + money(l.price) + (l.p.size===500?"/lb":"/kg") : l.packs + " ×"} · usas ${fmtQty(l.need,l.p.unit)} de ${fmtQty(l.packs*l.p.size,l.p.unit)} · ${perUnit(l.p)}</span><br>
       ${l.ing.basic ? `<button class="link-btn" data-basic="${l.ing.id}">${S.buyBasic[l.ing.id]?"Ya no lo compro":"Me falta, comprarlo"}</button>`
                     : `<button class="link-btn" data-have="${k}">${have?"Lo necesito":"Ya lo tengo"}</button>`}
-      · <button class="link-btn" data-brand="${l.ing.id}">${curStore()==="d1"?"Otra marca":"Marca y tamaño"}</button></div>
+      · <button class="link-btn" data-brand="${l.ing.id}">${isAuto(curStore())?"Otra marca":"Marca y tamaño"}</button></div>
     <div class="item-right">
       ${l.p.manual || l.p.fallback
         ? `<input class="price-in ${l.p.fallback?"fixed":""}" type="text" inputmode="numeric" data-mprice="${curStore()}|${l.ing.id}|${l.p.size}" value="${l.p.fallback?"":l.price.toLocaleString("es-CO")}" placeholder="${l.price.toLocaleString("es-CO")}" aria-label="Precio en ${STORE_N[curStore()]} de ${esc(l.ing.n)} por ${fmtQty(l.p.size,l.p.unit)}">
-           ${l.p.fallback?`<span class="small" style="color:var(--warn)">sin precio de ${STORE_N[curStore()]}: uso el de D1</span>`:`<span class="small muted">anotado por ti</span>`}`
+           ${l.p.fallback?`<span class="small" style="color:var(--warn)">${isAuto(curStore())?"no está en "+STORE_N[curStore()]+": precio de D1":"sin precio de "+STORE_N[curStore()]+": uso el de D1"}</span>`:`<span class="small muted">anotado por ti</span>`}`
         : `<input class="price-in ${sp?"fixed":""}" type="text" inputmode="numeric" data-price="${l.p.id}" value="${l.price.toLocaleString("es-CO")}" aria-label="Precio de ${esc(l.p.n)}">
            ${sp?`<span class="small" style="color:var(--warn)">precio de tienda · web ${money(l.p.price)}</span>`:""}`}
       ${(()=>{ const b = cheaperElsewhere(l); return b ? `<span class="small" style="color:var(--accent)">En ${esc(b.st)}: ${money(b.c)}</span>` : ""; })()}
@@ -849,30 +900,62 @@ function itemHTML(l){
 function renderIngredients(){
   const q = ($("#prodSearch").value||"").trim().toLowerCase(); const n = needs(S.plan);
   $("#ingList").innerHTML = INGREDIENTS.filter(i=>!q || i.n.toLowerCase().includes(q)).map(ing=>{
-    const opts = OPTIONS[ing.id]||[]; const need = (n[ing.id]||0)+(n[ing.id+"#2"]||0);
-    const auto = !S.choice[ing.id]; const chosen = pickProduct(ing.id, Math.max(need, ing.unit==="und" ? 1 : 100));
+    const st = curStore(), ch = choiceOf(st); const opts = isAuto(st) ? (OPTS[st]||{})[ing.id]||[] : []; const need = (n[ing.id]||0)+(n[ing.id+"#2"]||0);
+    const auto = !ch[ing.id]; const chosen = pickProduct(ing.id, Math.max(need, ing.unit==="und" ? 1 : 100));
     return `<div class="card"><div class="top-row"><h2>${esc(ing.n)}</h2>
         <label class="toggle"><input type="checkbox" data-excl="${ing.id}" ${S.excluded.includes(ing.id)?"checked":""}> No lo como</label></div>
-      <p class="note">${need?`En este mercado necesitas ${fmtQty(need,ing.unit)}.`:"No está en el menú actual."} ${opts.length?opts.length+" opciones en D1.":"D1 no lo tiene en la web ahora."}</p>
+      <p class="note">${need?`En este mercado necesitas ${fmtQty(need,ing.unit)}.`:"No está en el menú actual."} ${opts.length?opts.length+" opciones en "+STORE_N[st]+".":(isAuto(st)?STORE_N[st]+" no lo tiene en la web ahora.":"")}</p>
       ${opts.length?`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-auto" data-choice="${ing.id}" value="" ${auto?"checked":""}>
         <label for="ch-${ing.id}-auto"><b>Automático</b><br><span class="small muted">El más barato para lo que necesitas${ing.prefer?" (entre los tipos usuales en Antioquia)":""}${auto&&chosen?": "+esc(chosen.brand)+" "+fmtQty(chosen.size,chosen.unit):""}</span></label><span></span></div>`:""}
-      <div class="stack" style="margin-top:10px"><span class="small" style="font-weight:600">Precio en otras tiendas (anótalo cuando lo veas)</span>
+      ${STORES.some(x=>!x.auto)?`<div class="stack" style="margin-top:10px"><span class="small" style="font-weight:600">Precio en otras tiendas (anótalo cuando lo veas)</span>
       ${STORES.filter(x=>!x.auto).map(st=>{ const m = ((S.manual||{})[st.id]||{})[ing.id] || {};
         return `<div class="mgrid">
           <span class="small mstore"><b>${esc(st.n)}</b>${m.date?`<br><span class="muted">${new Date(m.date).toLocaleDateString("es-CO",{day:"numeric",month:"short"})}</span>`:""}</span>
           <label class="field"><span class="small">Marca</span><input type="text" data-m="${st.id}|${ing.id}|brand" value="${esc(m.brand||"")}" placeholder="Opcional"></label>
           <label class="field"><span class="small">Tamaño (${ing.unit})</span><input type="text" inputmode="decimal" data-m="${st.id}|${ing.id}|size" value="${m.size||""}"></label>
-          <label class="field"><span class="small">Precio</span><input type="text" inputmode="numeric" data-m="${st.id}|${ing.id}|price" value="${m.price?m.price.toLocaleString("es-CO"):""}"></label></div>`; }).join("")}</div>
-      ${opts.map(p=>`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-${p.id}" data-choice="${ing.id}" value="${p.id}" ${S.choice[ing.id]===p.id?"checked":""}>
+          <label class="field"><span class="small">Precio</span><input type="text" inputmode="numeric" data-m="${st.id}|${ing.id}|price" value="${m.price?m.price.toLocaleString("es-CO"):""}"></label></div>`; }).join("")}</div>`:""}
+      ${opts.map(p=>`<div class="opt"><input type="radio" name="ch-${ing.id}" id="ch-${ing.id}-${p.id}" data-choice="${ing.id}" value="${p.id}" ${ch[ing.id]===p.id?"checked":""}>
         <label for="ch-${ing.id}-${p.id}"><span class="brand">${esc(p.brand)}</span><br>${esc(p.n)}<br><span class="small muted num">${perUnit(p)}${S.storePrice[p.id]?" · precio de tienda":""}</span></label>
         <span class="num" style="text-align:right">${p.list?`<span class="was">${money(p.list)}</span><br>`:""}<b>${money(priceOf(p))}</b></span></div>`).join("")}
     </div>`; }).join("");
 }
 
+/* ---------- Pantalla de inicio: escoger supermercado ---------- */
+let pendingStore = null;
+function openStart(){
+  pendingStore = S.started ? curStore() : null;
+  const st = S.settings; $("#wDays").value = st.days; $("#wPeople").value = String(st.people);
+  $("#wBudget").value = st.noBudget ? "" : st.budget.toLocaleString("es-CO");
+  $("#wD").checked = st.meals.D; $("#wA").checked = st.meals.A; $("#wC").checked = st.meals.C;
+  renderStart(); showView("start");
+}
+function renderStart(){
+  $("#startStores").innerHTML = STORES.map(st=>{ const c = CATALOGS[st.id];
+    const info = st.auto ? (c ? `Precios de su web, actualizados ${ago(c.updated)} · ${c.items.length} productos` : "Precios aún no disponibles")
+                         : "No publica precios que se puedan leer: se estima con D1 y puedes anotar los tuyos";
+    return `<button class="store-card" data-store="${st.id}" aria-pressed="${pendingStore===st.id}"><b>${esc(st.n)}</b><span class="small muted">${info}</span></button>`; }).join("");
+  const dv = parseInt($("#wDays").value,10);
+  $("#wDaysQuick").innerHTML = [[1,"1 día"],[2,"2 días"],[7,"Semana"],[15,"Quincena"],[30,"Mes"]].map(([n,l])=>`<button class="btn small ${dv===n?"primary":""}" data-wdays="${n}">${l}</button>`).join("");
+  $("#startGo").disabled = !pendingStore; $("#startGo").style.opacity = pendingStore ? 1 : .5;
+  $("#startGo").textContent = pendingStore ? "Armar mi mercado en " + STORE_N[pendingStore] : "Escoge un supermercado";
+}
+$("#startGo").addEventListener("click", ()=>{
+  if(!pendingStore){ toast("Escoge un supermercado"); return; }
+  const st = S.settings; st.store = pendingStore;
+  st.days = Math.min(31, Math.max(1, parseInt($("#wDays").value,10) || 15)); st.people = +$("#wPeople").value;
+  const b = parseMoney($("#wBudget").value); st.noBudget = !b; st.budget = b || 9e9;
+  st.meals = {D:$("#wD").checked, A:$("#wA").checked, C:$("#wC").checked};
+  if(!st.meals.D && !st.meals.A && !st.meals.C){ toast("Escoge al menos una comida"); return; }
+  S.started = true; S.checked = {}; save(); regenerate(false); showView("menu");
+  toast(`Tu mercado en ${STORE_N[st.store]}: ${money(costOf(S.plan).total)} para ${st.days} ${st.days===1?"día":"días"}`);
+});
+$("#wDays").addEventListener("input", renderStart);
+
 /* ---------- Interacción ---------- */
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2400); }
 function showView(v){
   document.querySelectorAll(".view").forEach(x=>x.hidden = x.id!=="view-"+v);
+  document.body.classList.toggle("starting", v==="start");
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.view===v));
   if(v==="settings") $("#backup").value = JSON.stringify(S);
   window.scrollTo(0,0);
@@ -888,10 +971,11 @@ function openRecipe(id){
 $("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet"||e.target.id==="closeSheet") $("#sheet").hidden=true; });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden=true; });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit]"); if(!t) return;
+  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays]"); if(!t) return;
   const d = t.dataset;
-  if(d.store){ if(d.store===curStore()) return; S.settings.store = d.store; S.checked = {}; save(); render();
-    toast(`Precios de ${STORE_N[d.store]}. El menú sigue igual para que compares${d.store==="d1"?"":"; puedes ajustarlo a esta tienda"}.`); return; }
+  if(d.store){ pendingStore = d.store; renderStart(); return; }
+  if(d.gostart){ openStart(); return; }
+  if(d.wdays){ $("#wDays").value = d.wdays; renderStart(); return; }
   if(d.refit){ regenerate(true); toast("Menú ajustado a los precios de "+STORE_N[curStore()]); return; }
   if(d.days){ S.settings.days = +d.days; save(); regenerate(true); toast("Menú de "+d.days+(d.days==="1"?" día":" días")); return; }
   if(d.move){
@@ -916,14 +1000,14 @@ document.addEventListener("change", e=>{
     m.date = new Date().toISOString(); toast("Precio de "+STORE_N[st]+" guardado"); }
   else if(d.mprice){ const [st,iid,size] = d.mprice.split("|"); const v=parseMoney(t.value); S.manual = S.manual||{}; S.manual[st] = S.manual[st]||{};
     if(v){ const m = S.manual[st][iid] = S.manual[st][iid]||{}; m.price=v; if(!m.size) m.size=+size; m.date=new Date().toISOString(); toast("Precio de "+STORE_N[st]+" guardado"); } }
-  else if(d.price){ const v=parseMoney(t.value); const p=CATALOG.items.find(x=>x.id===d.price);
+  else if(d.price){ const v=parseMoney(t.value); const p=allItems().find(x=>x.id===d.price);
     if(p && v){ if(v===p.price){ delete S.storePrice[p.id]; toast("Volviste al precio de la web"); } else { S.storePrice[p.id]={price:v, date:new Date().toISOString()}; toast("Precio de tienda guardado"); } buildOptions(); } }
-  else if(d.choice!==undefined && t.type==="radio"){ if(t.value) S.choice[d.choice]=t.value; else delete S.choice[d.choice]; toast("Marca guardada"); }
+  else if(d.choice!==undefined && t.type==="radio"){ const ch=choiceOf(curStore()); if(t.value) ch[d.choice]=t.value; else delete ch[d.choice]; toast("Marca guardada"); }
   else if(d.excl){ S.excluded = t.checked ? [...new Set([...S.excluded,d.excl])] : S.excluded.filter(x=>x!==d.excl); }
   else if(d.group){ S.settings.groups = {...(S.settings.groups||{}), [d.group]: t.checked}; }
   else if(d.rec){ S.offRecipes = t.checked ? S.offRecipes.filter(x=>x!==d.rec) : [...new Set([...S.offRecipes,d.rec])]; }
   else if(d.kind){ st.noKinds = t.checked ? [...new Set([...st.noKinds,d.kind])] : st.noKinds.filter(x=>x!==d.kind); }
-  else if(t.id==="sBudget"){ const v=parseMoney(t.value); if(v) st.budget=v; }
+  else if(t.id==="sBudget"){ const v=parseMoney(t.value); st.noBudget = !v; st.budget = v || 9e9; }
   else if(t.id==="sPeople"){ st.people=+t.value; }
   else if(t.id==="sRep"){ st.maxRep=+t.value; }
   else if(t.id==="sStart"){ if(t.value) st.start=t.value; }
@@ -950,12 +1034,20 @@ $("#resetAll").addEventListener("click", ()=>{ $("#resetConfirm").hidden=false; 
 $("#resetNo").addEventListener("click", ()=>{ $("#resetConfirm").hidden=true; });
 $("#resetYes").addEventListener("click", ()=>{ try{localStorage.removeItem(KEY);}catch(e){} S=defaults(); $("#resetConfirm").hidden=true; buildOptions(); regenerate(false); showView("menu"); });
 
-/* ---------- Arranque: carga los precios de D1 ---------- */
-fetch("data/d1.json", {cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(data=>{
-  CATALOG = data; buildOptions();
-  const missing = INGREDIENTS.filter(i=>!OPTIONS[i.id].length).map(i=>i.n);
+/* ---------- Arranque: carga los precios de cada tienda ---------- */
+const getJSON = u => fetch(u, {cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); });
+Promise.all([getJSON("data/d1.json"), import("./scripts/reglas.mjs").catch(()=>null),
+  ...STORES.filter(x=>x.id!=="d1").map(x=>getJSON(`data/${x.id}.json`).catch(()=>null))]).then(([data, reglas, ...others])=>{
+  CATALOG = data; CATALOGS.d1 = data;
+  if(reglas){ RULES = reglas.RULES; PETS = reglas.PETS; CATS = reglas.CATS; GPU = reglas.GRAMS_PER_UNIT || {}; }
+  STORES.filter(x=>x.id!=="d1").forEach((x,i)=>{ const c = others[i]; if(c && reglas){ c.items.forEach(p=>{ p.id = x.id+":"+p.id; }); CATALOGS[x.id] = c; } });
+  // migración: antes las marcas elegidas eran solo de D1
+  if(S.choice && !S.choice.d1 && !S.choice.carulla && Object.keys(S.choice).length) S.choice = {d1:S.choice};
+  buildOptions();
+  const missing = INGREDIENTS.filter(i=>!opts(i.id,"d1").length).map(i=>i.n);
   if(missing.length){ $("#loadError").hidden=false; $("#loadError").textContent = "D1 no tiene en la web ahora: "+missing.join(", ")+". Las recetas que los llevan quedan fuera del menú."; }
   if((Date.now()-new Date(data.updated))/864e5 > 3){ $("#loadError").hidden=false; $("#loadError").textContent += " Los precios tienen más de 3 días."; }
+  if(!S.started){ render(); openStart(); return; }
   if(!S.plan.length || S.plan.some(s=>s.r && !R[s.r])) regenerate(false); else render();
 }).catch(()=>{
   $("#loadError").hidden=false; $("#loadError").textContent = "No pude cargar los precios de D1 (data/d1.json). Abre la app desde su dirección web, no como archivo.";

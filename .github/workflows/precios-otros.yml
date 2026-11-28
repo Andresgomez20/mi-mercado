@@ -1,0 +1,29 @@
+name: Actualizar precios de Euro y Jumbo
+
+on:
+  schedule:
+    - cron: "30 10 * * *"   # todos los días, 5:30 a. m. hora Colombia
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/precios-vtex.mjs euro
+      - run: node scripts/precios-vtex.mjs jumbo
+      - name: Guardar si cambiaron
+        run: |
+          git config user.name "precios-bot"
+          git config user.email "precios-bot@users.noreply.github.com"
+          git add data/euro.json data/jumbo.json
+          git diff --cached --quiet || git commit -m "Precios Euro y Jumbo $(date -u +%F)"
+          git pull --rebase
+          git push

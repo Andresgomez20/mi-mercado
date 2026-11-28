@@ -23,4 +23,5 @@ jobs:
           git config user.email "precios-bot@users.noreply.github.com"
           git add data/d1.json
           git diff --cached --quiet || git commit -m "Precios D1 $(date -u +%F)"
+          git pull --rebase
           git push
