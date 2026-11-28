@@ -103,6 +103,21 @@ main .wrap { padding-block: 16px 24px; }
 .field input[type="text"], .field input[type="date"], .field select, .search { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); min-height: 44px; width: 100%; }
 textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font: 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wiz-top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.wiz-title { font-size: 26px; margin-top: 8px; }
+#view-start { padding-top: 8px; }
+#view-start #wizNext { width: 100%; min-height: 52px; font-size: 17px; position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; padding: 10px 16px; border: 2px solid var(--line); border-radius: 99px; background: var(--surface); font-weight: 600; font-size: 15px; }
+.pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pick small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+.pick.no[aria-pressed="true"] { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.big-num { display: flex; align-items: center; gap: 16px; }
+.big-num b { font-family: var(--font-display); font-size: 40px; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.round { width: 52px; height: 52px; border-radius: 99px; border: 2px solid var(--line); background: var(--surface); font-size: 26px; font-weight: 600; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.summary div:first-child { border-top: 0; }
 .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
 .tool { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border: 2px solid var(--line); border-radius: var(--r); background: var(--surface); text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); transition: border-color .15s, background .15s, transform .1s; }
 .tool svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -163,27 +178,15 @@ body.starting .tabs, body.starting .top { display: none; }
     <div id="loadError" class="notice" hidden style="margin-bottom:12px"></div>
 
     <section class="view stack" id="view-start" hidden aria-labelledby="t-start">
-      <h1 id="t-start">¿Dónde vas a hacer el mercado?</h1>
-      <p class="note">Escoge el supermercado y la app arma el menú, la lista y el costo con sus precios. Puedes volver aquí cuando quieras y cambiarlo.</p>
-      <div id="startStores" class="stack"></div>
-      <div class="card stack">
-        <h2>Tu mercado</h2>
-        <div class="field"><span class="lbl">Para cuántos días</span>
-          <div class="checks" id="wDaysQuick"></div>
-          <label class="small" for="wDays">O escribe los días (1 a 31)</label><input type="number" id="wDays" min="1" max="31" inputmode="numeric" style="max-width:120px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)"></div>
-        <div class="grid2">
-          <div class="field"><label for="wPeople">Personas que comen</label><select id="wPeople"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-          <div class="field"><label for="wBudget">Presupuesto máximo (opcional)</label><input type="text" inputmode="numeric" id="wBudget" placeholder="Sin límite"></div>
-        </div>
-        <div class="field"><span class="lbl">Comidas</span><div class="checks">
-          <label class="toggle"><input type="checkbox" id="wD"> Desayuno</label><label class="toggle"><input type="checkbox" id="wA"> Almuerzo</label><label class="toggle"><input type="checkbox" id="wC"> Cena</label></div></div>
+      <div class="wiz-top">
+        <button class="link-btn" id="wizBack">Atrás</button>
+        <span class="small muted" id="wizCount">Paso 1 de 7</span>
       </div>
-      <div class="card stack">
-        <h2>¿Qué hay en tu cocina?</h2>
-        <p class="note">Toca lo que tienes. Las recetas que necesitan algo que no tienes no salen en el menú.</p>
-        <div class="tools" id="wTools"></div>
-      </div>
-      <button class="btn primary" id="startGo">Armar mi mercado</button>
+      <div class="bar"><span id="wizBar" style="width:14%"></span></div>
+      <h1 id="t-start" class="wiz-title">¿Dónde vas a hacer el mercado?</h1>
+      <p class="note" id="wizSub"></p>
+      <div id="wizBody" class="stack"></div>
+      <button class="btn primary" id="wizNext">Siguiente</button>
     </section>
 
     <section class="view stack" id="view-menu" aria-labelledby="t-menu">
@@ -570,6 +573,21 @@ const TOOLS = [
   {id:"olla", n:"Olla a presión", svg:'<path d="M8 20h32v14a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z"/><path d="M6 20h36M18 20c0-4 3-7 6-7s6 3 6 7"/><path d="M24 13V8M40 24h5"/>'},
   {id:"sanduchera", n:"Sanduchera", svg:'<path d="M6 26h36v8a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z"/><path d="M8 24c2-10 30-10 32 0"/><path d="M42 30h4M15 32h18"/>'},
 ];
+/* Alergias y dietas: qué ingredientes saca cada una. */
+const ALLERGIES = [
+  {id:"lacteos", n:"Lácteos", ings:["leche","queso","mozzarella","yogur","crema","arequipe"]},
+  {id:"huevo", n:"Huevo", ings:["huevo","mayonesa","pancake"]},
+  {id:"gluten", n:"Gluten (trigo)", ings:["pan","panperro","panhamburguesa","pasta","galletasal","galletadulce","tortilla","pancake","empanada","milpollo","milcerdo","avena","granola","hojuela"]},
+  {id:"mani", n:"Maní", ings:["cremamani"]},
+  {id:"pescado", n:"Pescado y mariscos", ings:["atun","basa"]},
+  {id:"vegetariano", n:"Soy vegetariano", kinds:["pollo","res","cerdo","pescado"]},
+];
+/* Alimentos para marcar "no me gusta". Los que solo dan sabor (soft) se quitan de la receta en vez de sacarla del menú. */
+const DISLIKES = ["cebolla","larga","pimenton","cilantro","champinon","aguacate","platano","criolla","ahuyama","espinaca","mazorca","arveja",
+  "lentejas","frijol","garbanzo","atun","basa","menudencia","pezuna","chicharron","tocineta","salchicha","chorizo","jamon","cerdo","res","yogur","mayonesa","arequipe"];
+const SOFT = new Set(["cebolla","larga","pimenton","cilantro","comino","limon","champinon","arveja","mazorca"]);
+const allergyIngs = () => new Set(ALLERGIES.filter(a=>(S.settings.allergies||[]).includes(a.id)).flatMap(a=>a.ings||[]));
+const allergyKinds = () => new Set(ALLERGIES.filter(a=>(S.settings.allergies||[]).includes(a.id)).flatMap(a=>a.kinds||[]));
 const TOOL_N = Object.fromEntries(TOOLS.map(t=>[t.id,t.n]));
 const hasTool = t => t==="estufa" || !!((S.settings.tools||{})[t]);
 const toolsOk = r => (r.tools||[]).every(any => any.some(hasTool));
@@ -663,8 +681,9 @@ function recipeOk(r, ignoreOff){
   if(!ignoreOff && S.offRecipes.includes(r.id)) return false;
   if(!toolsOk(r)) return false;
   return r.i.every(([iid])=>{ const ing = ING[iid]; if(!ing) return false;
-    if(S.excluded.includes(iid)) return false;
-    if(ing.kind && S.settings.noKinds.includes(ing.kind)) return false;
+    if(S.excluded.includes(iid) && !SOFT.has(iid)) return false;   // un sabor que no te gusta se quita, no saca la receta
+    if(allergyIngs().has(iid)) return false;
+    if(ing.kind && (S.settings.noKinds.includes(ing.kind) || allergyKinds().has(ing.kind))) return false;
     return ing.basic || opts(iid).length > 0; });
 }
 const groupOn = r => (S.settings.groups||{})[r.g||"trad"] !== false;
@@ -675,7 +694,8 @@ function isFresh(ingId){ return SEC_OF[ingId] === "fruver"; }
 function needs(plan){ // clave: ingrediente o ingrediente#2 (segunda compra de frescos)
   const n = {}; const ppl = S.settings.people;
   for(const s of plan){ const r = R[s.r]; if(!r) continue;
-    for(const [iid,q] of r.i){ const k = (isFresh(iid) && half(s)===2) ? iid+"#2" : iid; n[k] = (n[k]||0) + q*ppl; } }
+    for(const [iid,q] of r.i){ if(S.excluded.includes(iid)) continue;   // lo que no te gusta no se compra
+      const k = (isFresh(iid) && half(s)===2) ? iid+"#2" : iid; n[k] = (n[k]||0) + q*ppl; } }
   return n;
 }
 function costOf(plan, store){
@@ -976,37 +996,79 @@ function renderIngredients(){
     </div>`; }).join("");
 }
 
-/* ---------- Pantalla de inicio: escoger supermercado ---------- */
-let pendingStore = null;
+/* ---------- Asistente de inicio: una pregunta por pantalla ---------- */
+let pendingStore = null, wizStep = 0;
+const W = () => S.settings;
+const WIZ = [
+  { t:"¿Dónde vas a hacer el mercado?", sub:"La app arma el menú, la lista y el costo con los productos y precios de ese supermercado.",
+    ok: ()=> !!pendingStore, err:"Escoge un supermercado",
+    body: ()=> STORES.map(st=>{ const c = CATALOGS[st.id];
+      const info = c ? `Precios de su web, actualizados ${ago(c.updated)}` : "Precios aún no disponibles";
+      return `<button class="store-card" data-store="${st.id}" aria-pressed="${pendingStore===st.id}" ${c?"":"disabled"}><b>${esc(st.n)}</b><span class="small muted">${info}</span></button>`; }).join("") },
+  { t:"¿Para cuántos días y cuántas personas?", sub:"Puedes armar desde un día hasta un mes.",
+    body: ()=> `<div class="card stack"><span class="lbl" style="font-weight:600">Días</span>
+        <div class="chips">${[[1,"1 día"],[2,"2 días"],[3,"3 días"],[7,"Semana"],[15,"Quincena"],[30,"Mes"]].map(([n,l])=>`<button class="pick" data-wset="days" data-v="${n}" aria-pressed="${W().days===n}">${l}</button>`).join("")}</div>
+        <div class="big-num"><button class="round" data-wstep="days" data-v="-1" aria-label="Un día menos">−</button><b>${W().days}</b><button class="round" data-wstep="days" data-v="1" aria-label="Un día más">+</button><span class="muted">${W().days===1?"día":"días"}</span></div></div>
+      <div class="card stack"><span class="lbl" style="font-weight:600">Personas que comen</span>
+        <div class="big-num"><button class="round" data-wstep="people" data-v="-1" aria-label="Una persona menos">−</button><b>${W().people}</b><button class="round" data-wstep="people" data-v="1" aria-label="Una persona más">+</button><span class="muted">${W().people===1?"persona":"personas"}</span></div></div>` },
+  { t:"¿Qué comidas quieres planear?", sub:"Escoge una o varias.", ok: ()=> W().meals.D || W().meals.A || W().meals.C, err:"Escoge al menos una comida",
+    body: ()=> `<div class="stack">${[["D","Desayuno","Arepa, calentado, huevos, avena…"],["A","Almuerzo","Frijoles, sancocho, sudados, arroz con pollo…"],["C","Cena","Algo más liviano o lo mismo del almuerzo"]].map(([k,n,d])=>`<button class="store-card" data-wmeal="${k}" aria-pressed="${!!W().meals[k]}"><b>${n}</b><span class="small muted">${d}</span></button>`).join("")}</div>` },
+  { t:"¿Tienes alguna alergia o dieta?", sub:"Lo que marques no sale en ninguna receta. Si no tienes ninguna, sigue.",
+    body: ()=> `<div class="chips">${ALLERGIES.map(a=>`<button class="pick no" data-allergy="${a.id}" aria-pressed="${(W().allergies||[]).includes(a.id)}">${esc(a.n)}</button>`).join("")}</div>
+      <div class="chips"><span class="small muted" style="width:100%">No como:</span>${KINDS.map(([k,l])=>`<button class="pick no" data-wkind="${k}" aria-pressed="${W().noKinds.includes(k)}">${esc(l)}</button>`).join("")}</div>` },
+  { t:"¿Qué no te gusta?", sub:"Toca lo que no quieres ver. Si es solo un sabor (cilantro, pimentón, cebolla…), la receta se hace sin eso.",
+    body: ()=> `<div class="chips">${DISLIKES.filter(id=>ING[id]).map(id=>`<button class="pick no" data-dislike="${id}" aria-pressed="${S.excluded.includes(id)}">${esc(ING[id].n)}${SOFT.has(id)?"<small>se quita de la receta</small>":""}</button>`).join("")}</div>` },
+  { t:"¿Qué hay en tu cocina?", sub:"Toca lo que tienes. Las recetas que necesitan algo que no tienes no salen.",
+    body: ()=> `<div class="tools">${toolsHTML()}</div>` },
+  { t:"¿Cuánto quieres gastar?", sub:"Si pones un límite, la app busca platos que quepan. Si no, déjalo vacío.",
+    body: ()=> { const st = pendingStore ? STORE_N[pendingStore] : "—"; const al = ALLERGIES.filter(a=>(W().allergies||[]).includes(a.id)).map(a=>a.n);
+      const tl = TOOLS.filter(t=>!t.fixed && hasTool(t.id)).map(t=>t.n);
+      return `<div class="field"><label for="wBudget">Presupuesto máximo (opcional)</label><input type="text" inputmode="numeric" id="wBudget" placeholder="Sin límite" value="${W().noBudget||W().budget>=9e9?"":W().budget.toLocaleString("es-CO")}"></div>
+      <div class="card summary"><div><span class="muted">Supermercado</span><b>${esc(st)}</b></div>
+        <div><span class="muted">Días y personas</span><b>${W().days} ${W().days===1?"día":"días"} · ${W().people} ${W().people===1?"persona":"personas"}</b></div>
+        <div><span class="muted">Comidas</span><b>${["D","A","C"].filter(k=>W().meals[k]).map(k=>MEALS[k]).join(", ")}</b></div>
+        <div><span class="muted">Alergias y dieta</span><b>${al.length?esc(al.join(", ")):"Ninguna"}</b></div>
+        <div><span class="muted">No te gusta</span><b>${S.excluded.length?S.excluded.length+" alimentos":"Nada"}</b></div>
+        <div><span class="muted">Tu cocina</span><b>${tl.length?esc(tl.join(", ")):"Solo estufa"}</b></div></div>`; } },
+];
 function openStart(){
-  pendingStore = S.started ? curStore() : null;
-  const st = S.settings; $("#wDays").value = st.days; $("#wPeople").value = String(st.people);
-  $("#wBudget").value = st.noBudget ? "" : st.budget.toLocaleString("es-CO");
-  $("#wD").checked = st.meals.D; $("#wA").checked = st.meals.A; $("#wC").checked = st.meals.C;
-  renderStart(); showView("start");
+  pendingStore = S.started ? curStore() : null; wizStep = 0; renderStart(); showView("start");
 }
 function renderStart(){
-  $("#startStores").innerHTML = STORES.map(st=>{ const c = CATALOGS[st.id];
-    const info = st.auto ? (c ? `Precios de su web, actualizados ${ago(c.updated)} · ${c.items.length} productos` : "Precios aún no disponibles")
-                         : "No publica precios que se puedan leer: se estima con D1 y puedes anotar los tuyos";
-    return `<button class="store-card" data-store="${st.id}" aria-pressed="${pendingStore===st.id}"><b>${esc(st.n)}</b><span class="small muted">${info}</span></button>`; }).join("");
-  $("#wTools").innerHTML = toolsHTML();
-  const dv = parseInt($("#wDays").value,10);
-  $("#wDaysQuick").innerHTML = [[1,"1 día"],[2,"2 días"],[7,"Semana"],[15,"Quincena"],[30,"Mes"]].map(([n,l])=>`<button class="btn small ${dv===n?"primary":""}" data-wdays="${n}">${l}</button>`).join("");
-  $("#startGo").disabled = !pendingStore; $("#startGo").style.opacity = pendingStore ? 1 : .5;
-  $("#startGo").textContent = pendingStore ? "Armar mi mercado en " + STORE_N[pendingStore] : "Escoge un supermercado";
+  const st = WIZ[wizStep], last = wizStep === WIZ.length-1;
+  $("#t-start").textContent = st.t; $("#wizSub").textContent = st.sub || "";
+  $("#wizCount").textContent = `Paso ${wizStep+1} de ${WIZ.length}`;
+  $("#wizBar").style.width = ((wizStep+1)/WIZ.length*100)+"%";
+  $("#wizBack").style.visibility = wizStep===0 && !S.started ? "hidden" : "visible";
+  $("#wizBack").textContent = wizStep===0 ? "Cancelar" : "Atrás";
+  $("#wizBody").innerHTML = st.body();
+  $("#wizNext").textContent = last ? "Armar mi mercado en " + (pendingStore ? STORE_N[pendingStore] : "…") : "Siguiente";
+  const ok = !st.ok || st.ok(); $("#wizNext").style.opacity = ok ? 1 : .5;
 }
-$("#startGo").addEventListener("click", ()=>{
-  if(!pendingStore){ toast("Escoge un supermercado"); return; }
-  const st = S.settings; st.store = pendingStore;
-  st.days = Math.min(31, Math.max(1, parseInt($("#wDays").value,10) || 15)); st.people = +$("#wPeople").value;
-  const b = parseMoney($("#wBudget").value); st.noBudget = !b; st.budget = b || 9e9;
-  st.meals = {D:$("#wD").checked, A:$("#wA").checked, C:$("#wC").checked};
-  if(!st.meals.D && !st.meals.A && !st.meals.C){ toast("Escoge al menos una comida"); return; }
-  S.started = true; S.checked = {}; save(); regenerate(false); showView("menu");
-  toast(`Tu mercado en ${STORE_N[st.store]}: ${money(costOf(S.plan).total)} para ${st.days} ${st.days===1?"día":"días"}`);
+function readBudget(){ const el = $("#wBudget"); if(!el) return; const b = parseMoney(el.value); W().noBudget = !b; W().budget = b || 9e9; }
+$("#wizBack").addEventListener("click", ()=>{
+  if(wizStep === 0){ if(S.started){ showView("menu"); render(); } return; }
+  readBudget(); wizStep--; renderStart(); window.scrollTo(0,0);
 });
-$("#wDays").addEventListener("input", renderStart);
+$("#wizNext").addEventListener("click", ()=>{
+  const st = WIZ[wizStep];
+  if(st.ok && !st.ok()){ toast(st.err); return; }
+  if(wizStep < WIZ.length-1){ wizStep++; renderStart(); window.scrollTo(0,0); return; }
+  readBudget(); W().store = pendingStore; S.started = true; S.checked = {}; save(); regenerate(false); showView("menu");
+  toast(`Tu mercado en ${STORE_N[W().store]}: ${money(costOf(S.plan).total)} para ${W().days} ${W().days===1?"día":"días"}`);
+});
+// toques dentro del asistente
+document.getElementById("wizBody").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
+  if(d.wset){ W()[d.wset] = +d.v; }
+  else if(d.wstep){ const k = d.wstep, lim = k==="days" ? [1,31] : [1,8]; W()[k] = Math.min(lim[1], Math.max(lim[0], W()[k] + (+d.v))); }
+  else if(d.wmeal){ W().meals[d.wmeal] = !W().meals[d.wmeal]; }
+  else if(d.allergy){ const a = W().allergies = W().allergies || []; W().allergies = a.includes(d.allergy) ? a.filter(x=>x!==d.allergy) : [...a, d.allergy]; }
+  else if(d.wkind){ const a = W().noKinds; W().noKinds = a.includes(d.wkind) ? a.filter(x=>x!==d.wkind) : [...a, d.wkind]; }
+  else if(d.dislike){ S.excluded = S.excluded.includes(d.dislike) ? S.excluded.filter(x=>x!==d.dislike) : [...S.excluded, d.dislike]; }
+  else return;   // supermercado y aparatos los maneja el clic general
+  e.stopPropagation(); save(); renderStart();
+});
 
 /* ---------- Interacción ---------- */
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2400); }
@@ -1021,7 +1083,7 @@ document.querySelector(".tabs").addEventListener("click", e=>{ const b=e.target.
 function openRecipe(id){
   const r=R[id], ppl=S.settings.people;
   $("#sheetBody").innerHTML = `<h2>${esc(r.n)}</h2><div class="small muted">Para ${ppl} ${ppl>1?"personas":"persona"} · ≈ ${money(perPlate(r)*ppl)} en ingredientes</div>
-    <ul>${r.i.map(([iid,q])=>`<li>${esc(ING[iid].n)}: ${fmtQty(q*ppl, ING[iid].unit)}</li>`).join("")}</ul>
+    <ul>${r.i.map(([iid,q])=>S.excluded.includes(iid)?`<li class="muted"><s>${esc(ING[iid].n)}</s> (no te gusta: se omite)</li>`:`<li>${esc(ING[iid].n)}: ${fmtQty(q*ppl, ING[iid].unit)}</li>`).join("")}</ul>
     ${(r.tools||[]).length?`<p class="small muted" style="margin:0">Necesita: ${r.tools.map(any=>any.map(x=>TOOL_N[x].toLowerCase()).join(" o ")).join(", ")}.</p>`:""}
     ${r.tips?Object.entries(r.tips).filter(([k])=>k==="sinolla"?!hasTool("olla"):hasTool(k)).map(([,v])=>`<p class="notice" style="margin:0">${esc(v)}</p>`).join(""):""}
     ${r.prep?`<p class="notice" style="margin:0">La noche anterior: ${esc(r.prep)}.</p>`:""}${r.uses?`<p class="notice" style="margin:0">Se hace con ${esc(r.uses)} que sobró de un plato de uno o dos días antes.</p>`:""}
