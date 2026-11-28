@@ -4,6 +4,7 @@
 // Olímpica prohíbe direcciones con "&" o "%", así que solo se hacen búsquedas de una palabra sin parámetros
 // (10 productos por búsqueda). Va despacio: una consulta a la vez, con pausa.
 import { writeFile, mkdir } from "node:fs/promises";
+import { RULES, PETS } from "./reglas.mjs";
 
 const STORES = {
   euro:     { n: "Euro",     host: "www.eurosupermercados.com.co", dept: 1,       keep: /abarrote|dulces|panader|pollo|carne|carnicer|l[aá]cteo|charcut|refrigerad|congelad|fruver/i },
@@ -86,6 +87,10 @@ if (cfg.search) {
   }
 }
 const seen = new Set(); items = items.filter(x => !seen.has(x.id) && seen.add(x.id));
+// Solo se guardan los productos que corresponden a algún ingrediente: el archivo queda liviano para el celular.
+const all = items.length;
+items = items.filter(p => !PETS.test(p.n) && Object.values(RULES).some(r => r && r.mc.test(p.n) && !(r.nc && r.nc.test(p.n))));
+console.log(`${items.length} de ${all} productos sirven para las recetas`);
 await mkdir(new URL("../data/", import.meta.url), { recursive: true });
 await writeFile(new URL(`../data/${key}.json`, import.meta.url), JSON.stringify({ store: cfg.n, source: cfg.host, updated: new Date().toISOString(), items }));
 console.log(`Listo ${cfg.n}: ${items.length} productos, ${items.filter(x => x.list).length} con descuento, ${items.filter(x => !x.size).length} sin tamaño leído`);
