@@ -359,10 +359,10 @@ const INGREDIENTS = [
 const B = [["aceite",10],["sal",2],["ajo",3]];
 const RECIPES = [
   // Almuerzos
-  {id:"frijolesgarra", n:"Frijoles con garra, arroz y maduro", t:"A", f:true, i:[["frijol",80],["pezuna",120],["arroz",70],["platano",150],["aguacate",.25],["arepa",60],["tomate",40],["larga",15],["zanahoria",20],["comino",1],...B],
+  {id:"frijolesgarra", n:"Frijoles con garra, arroz y maduro", t:"A", prep:"deja en remojo los frijoles", f:true, i:[["frijol",80],["pezuna",120],["arroz",70],["platano",150],["aguacate",.25],["arepa",60],["tomate",40],["larga",15],["zanahoria",20],["comino",1],...B],
    p:"Deja los frijoles en remojo la noche anterior. Cocínalos en olla a presión con la pezuña y la zanahoria 40 min, agrega hogao de tomate y cebolla larga y deja espesar. Con arroz, tajadas de maduro, aguacate y arepa."},
-  {id:"bandeja", n:"Bandeja paisa", t:"A", f:true, i:[["frijol",80],["arroz",70],["molida",80],["chicharron",80],["chorizo",75],["huevo",1],["platano",150],["aguacate",.25],["arepa",60],["tomate",30],["larga",10],["comino",1],...B],
-   p:"Frijoles con hogao, arroz blanco, carne molida sofrita, chicharrón y chorizo fritos, huevo frito, tajadas de maduro, aguacate y arepa. Buena para domingo: los frijoles que sobran sirven para el calentado."},
+  {id:"bandeja", n:"Bandeja paisa", t:"A", prep:"deja en remojo los frijoles", f:true, i:[["frijol",80],["arroz",70],["molida",80],["chicharron",80],["chorizo",75],["huevo",1],["platano",150],["aguacate",.25],["arepa",60],["tomate",30],["larga",10],["comino",1],...B],
+   p:"Deja los frijoles en remojo la noche anterior. Frijoles con hogao, arroz blanco, carne molida sofrita, chicharrón y chorizo fritos, huevo frito, tajadas de maduro, aguacate y arepa. Buena para domingo: los frijoles que sobran sirven para el calentado."},
   {id:"sancocho", n:"Sancocho de gallina o pollo", t:"A", i:[["muslo",160],["papa",200],["platano",100],["cilantro",8],["larga",20],["arroz",60],["aguacate",.25],["cubo",3],...B],
    p:"Hierve el pollo con cebolla larga y ajo 20 min, agrega el plátano verde en trozos y luego la papa; 30 min más. Cilantro al final. Con arroz y aguacate."},
   {id:"sudadopollo", n:"Sudado de pollo con papa", t:"AC", i:[["muslo",180],["papa",180],["tomate",80],["cebolla",40],["arroz",70],["cubo",3],["comino",1],...B],
@@ -398,7 +398,7 @@ const RECIPES = [
   {id:"arepaquesito", n:"Arepa con quesito y chocolate", t:"DC", i:[["arepa",100],["queso",50],["chocolate",20],["leche",200],["margarina",5]],
    p:"Asa la arepa con un poquito de mantequilla y sírvela con quesito. Chocolate: disuelve la pastilla en leche caliente y bate con molinillo."},
   // after: solo va si uno de estos platos se hizo antes (hasta "within" días); sus frijoles y arroz se cocinan de más ese día.
-  {id:"calentado", n:"Calentado con huevo y arepa", t:"DC", after:["frijolesgarra","bandeja","frijoleschicharron"], within:2, i:[["frijol",50],["arroz",50],["huevo",1],["arepa",100],["cafe",10],["leche",150],...B],
+  {id:"calentado", n:"Calentado con huevo y arepa", t:"DC", after:["frijolesgarra","bandeja","frijoleschicharron"], within:2, uses:"los frijoles y el arroz", extra:"frijoles y arroz", i:[["frijol",50],["arroz",50],["huevo",1],["arepa",100],["cafe",10],["leche",150],...B],
    p:"Se hace con los frijoles y el arroz que sobraron (el día de los frijoles cocina una porción extra; la cantidad ya está sumada en la lista). Caliéntalos en sartén con un poco de hogao. Con huevo frito, arepa y café con leche."},
   {id:"pericoarepa", n:"Huevos pericos con arepa", t:"DC", i:[["huevo",2],["arepa",100],["tomate",40],["larga",15],["cafe",10],["leche",150],["sal",1],["aceite",5]],
    p:"Sofríe tomate y cebolla larga, agrega los huevos batidos y revuelve. Con arepa asada y café con leche."},
@@ -409,11 +409,11 @@ const RECIPES = [
   // Más almuerzos
   {id:"arrozchorizo", n:"Arroz con chorizo y maduro", t:"AC", i:[["arroz",80],["chorizo",75],["arveja",30],["cebolla",20],["pimenton",.1],["platano",150],...B],
    p:"Dora el chorizo en rodajas, sofríe cebolla y pimentón en esa grasa, agrega el arroz, la arveja y el doble de agua. Tapa 20 min. Con tajadas de maduro."},
-  {id:"frijoleschicharron", n:"Frijoles con chicharrón, arroz y aguacate", t:"A", f:true, i:[["frijol",80],["chicharron",80],["arroz",70],["aguacate",.25],["arepa",60],["tomate",30],["larga",10],...B],
-   p:"Frijoles cargamanto en olla a presión 40 min con hogao. Fríe el chicharrón hasta que reviente. Con arroz, aguacate y arepa."},
+  {id:"frijoleschicharron", n:"Frijoles con chicharrón, arroz y aguacate", t:"A", prep:"deja en remojo los frijoles", f:true, i:[["frijol",80],["chicharron",80],["arroz",70],["aguacate",.25],["arepa",60],["tomate",30],["larga",10],...B],
+   p:"Deja los frijoles en remojo la noche anterior. Cocínalos en olla a presión 40 min con hogao. Fríe el chicharrón hasta que reviente. Con arroz, aguacate y arepa."},
   {id:"lentejaschorizo", n:"Lentejas con chorizo, arroz y maduro", t:"A", i:[["lentejas",70],["chorizo",50],["arroz",70],["platano",150],["tomate",40],["cebolla",25],["comino",1],...B],
    p:"Sofríe el chorizo en rodajas con cebolla y tomate, agrega las lentejas y agua; 25 min. Con arroz y maduro."},
-  {id:"garbanzosgarra", n:"Garbanzos con pezuña y arroz", t:"A", i:[["garbanzo",70],["pezuna",100],["arroz",70],["tomate",40],["cebolla",25],["zanahoria",30],["comino",1],...B],
+  {id:"garbanzosgarra", n:"Garbanzos con pezuña y arroz", t:"A", prep:"deja en remojo los garbanzos", i:[["garbanzo",70],["pezuna",100],["arroz",70],["tomate",40],["cebolla",25],["zanahoria",30],["comino",1],...B],
    p:"Remoja los garbanzos la noche anterior y cocínalos con la pezuña en olla a presión 40 min. Agrega hogao y zanahoria. Con arroz."},
   {id:"basa", n:"Filete de basa con patacón y ensalada", t:"AC", f:true, i:[["basa",150],["platano",150],["limon",15],["tomate",40],["lechuga",30],["arroz",60],["aceite",15],["sal",2],["ajo",3]],
    p:"Adoba el pescado con ajo, sal y limón y fríelo o ásalo 4 min por lado. Patacones: plátano verde en trozos, fríe, aplasta y vuelve a freír. Con arroz y ensalada."},
@@ -435,7 +435,7 @@ const RECIPES = [
    p:"Dora la pechuga en trozos, saca. Sofríe cebolla y champiñones, agrega la crema de leche y el pollo; 5 min. Con arroz."},
   {id:"espaguetispollo", n:"Espaguetis con pollo y verduras", t:"AC", i:[["pasta",100],["pechuga",80],["zanahoria",30],["pimenton",.15],["cebolla",20],["crema",20],...B],
    p:"Cocina la pasta. Saltea el pollo en tiras con cebolla, pimentón y zanahoria en julianas, agrega la crema y mezcla con la pasta."},
-  {id:"arrozsalchicha", n:"Arroz con salchicha y verduras", t:"AC", i:[["arroz",80],["salchicha",70],["arveja",30],["zanahoria",20],["huevo",.5],["cebolla",20],...B],
+  {id:"arrozsalchicha", n:"Arroz con salchicha y verduras", t:"AC", afterIng:"arroz", within:2, uses:"el arroz", extra:"arroz", i:[["arroz",80],["salchicha",70],["arveja",30],["zanahoria",20],["huevo",.5],["cebolla",20],...B],
    p:"Arroz blanco del día anterior salteado con la salchicha en rodajas, la arveja, zanahoria, cebolla y huevo revuelto."},
   {id:"cremaahuyama", n:"Crema de ahuyama con pollo desmechado", t:"C", i:[["ahuyama",.12],["muslo",80],["cebolla",20],["leche",60],["cubo",3],...B],
    p:"Cocina la ahuyama en cubos con cebolla y caldo 20 min y licúa con la leche. Aparte cocina y desmecha el pollo y ponlo por encima."},
@@ -472,7 +472,7 @@ const RECIPES = [
    p:"Mezcla la premezcla con leche y huevo hasta que no tenga grumos. Cocina porciones en sartén caliente con poca mantequilla, volteando cuando salgan burbujas. Con fresas y miel."},
   {id:"bowlyogur", g:"tasty", n:"Bowl de yogur griego con granola y fruta", t:"D", f:true, i:[["yogur",150],["granola",40],["fresa",40],["banano",.5],["miel",10]],
    p:"Pon el yogur en un tazón, encima la granola, las fresas y el banano en rodajas, y un hilo de miel."},
-  {id:"overnightoats", g:"tasty", n:"Avena de la noche anterior con banano y maní", t:"D", i:[["avena",40],["leche",150],["yogur",50],["banano",1],["cremamani",15],["miel",5]],
+  {id:"overnightoats", g:"tasty", n:"Avena de la noche anterior con banano y maní", t:"D", prep:"deja lista la avena en un frasco en la nevera", i:[["avena",40],["leche",150],["yogur",50],["banano",1],["cremamani",15],["miel",5]],
    p:"La noche anterior mezcla en un frasco avena, leche, yogur y miel; tapa y deja en la nevera. En la mañana agrega banano picado y crema de maní."},
   {id:"burritodesayuno", g:"tasty", n:"Wrap de huevo, aguacate y queso", t:"DC", i:[["tortilla",60],["huevo",2],["aguacate",.25],["mozzarella",25],["tomate",30],["aceite",3],["sal",1]],
    p:"Haz huevos revueltos. Calienta la tortilla, rellena con el huevo, aguacate, tomate y queso, enrolla y dórala un minuto en el sartén para que selle."},
@@ -491,7 +491,7 @@ const RECIPES = [
    p:"Pon una tortilla en el sartén a fuego bajo, úntale salsa de tomate, queso, jamón y champiñones. Tapa 4 a 5 min hasta que el queso se derrita y la base quede crocante."},
   {id:"pastaunaolla", g:"tasty", n:"Pasta cremosa con pollo y champiñones en una olla", t:"AC", i:[["pasta",100],["pechuga",100],["champinon",50],["crema",40],["cebolla",20],["cubo",3],...B],
    p:"Dora el pollo en trozos en una olla, agrega cebolla y champiñones, luego la pasta cruda partida, el caldo y agua que la cubra. Cocina revolviendo hasta que la pasta esté lista y termina con la crema."},
-  {id:"arrozfrito", g:"tasty", n:"Arroz frito con huevo y verduras", t:"AC", i:[["arroz",80],["huevo",1],["arveja",30],["zanahoria",30],["larga",15],["salchicha",40],...B],
+  {id:"arrozfrito", g:"tasty", n:"Arroz frito con huevo y verduras", t:"AC", afterIng:"arroz", within:2, uses:"el arroz", extra:"arroz", i:[["arroz",80],["huevo",1],["arveja",30],["zanahoria",30],["larga",15],["salchicha",40],...B],
    p:"Usa arroz cocido del día anterior. Saltea zanahoria, arveja y salchicha a fuego alto, agrega el arroz, haz un espacio y revuelve el huevo ahí. Mezcla y cebolla larga al final."},
   {id:"papasrellenas", g:"tasty", n:"Papas al horno rellenas de queso y tocineta", t:"C", i:[["papa",250],["mozzarella",40],["tocineta",25],["crema",20],["larga",10],["sal",1]],
    p:"Cocina las papas enteras hasta que estén blandas, ábrelas por arriba, aplasta un poco el centro con crema y sal, y rellena con queso y tocineta picada. Horno 10 min hasta gratinar."},
@@ -656,12 +656,17 @@ function costOf(plan, store){
 }
 // Platos que se hacen con lo que sobró de otro (calentado ← frijoles): índice del plato fuente,
 // -1 si la receta no depende de nada, null si no hay fuente a tiempo.
+// Dos tipos de dependencia:
+//  · sobras: "after" (lista de platos) o "afterIng" (cualquier plato con ese ingrediente, p. ej. arroz), hasta "within" días antes;
+//  · preparación la noche anterior: "prep" (remojo de frijoles, avena en la nevera) → nunca el primer día del mercado.
 function sourceOf(plan, i){
-  const r = R[plan[i].r]; if(!r || !r.after) return -1;
-  for(let j=i-1; j>=0 && plan[j].d >= plan[i].d - r.within; j--) if(r.after.includes(plan[j].r)) return j;
+  const r = R[plan[i].r]; if(!r || (!r.after && !r.afterIng)) return -1;
+  for(let j=i-1; j>=0 && plan[j].d >= plan[i].d - r.within; j--){ const rj = R[plan[j].r]; if(!rj) continue;
+    if(r.after ? r.after.includes(rj.id) : (!rj.after && !rj.afterIng && rj.i.some(([x])=>x===r.afterIng))) return j; }
   return null;
 }
-const depBroken = (plan, i) => sourceOf(plan, i) === null;
+const prepBroken = (plan, i) => { const r = R[plan[i].r]; return !!(r && r.prep && plan[i].d === 0); };
+const depBroken = (plan, i) => sourceOf(plan, i) === null || prepBroken(plan, i);
 function repairDeps(){ // cambia los platos que se quedaron sin su fuente (si no están fijados)
   let fixed = 0;
   S.plan.forEach((s,i)=>{ if(s.lock || !depBroken(S.plan,i)) return;
@@ -674,7 +679,7 @@ function score(plan){
   const {total} = costOf(plan); const budget = S.settings.budget, maxRep = S.settings.maxRep;
   const count = {}; let rep=0, overLim=0, consec=0, lateFresh=0, deps=0;
   let reuse = 0; // premio por aprovechar sobras (calentado después de frijoles)
-  plan.forEach((s,i)=>{ const src = sourceOf(plan,i); if(src===null) deps++; else if(src>=0) reuse++; });
+  plan.forEach((s,i)=>{ const src = sourceOf(plan,i); if(src===null || prepBroken(plan,i)) deps++; else if(src>=0 && R[s.r].after) reuse++; });
   const lastDay = S.settings.days - 1;
   plan.forEach((s,i)=>{ if(!s.r) return; count[s.r]=(count[s.r]||0)+1;
     const prev = plan[i-1]; if(prev && prev.r===s.r) consec++;
@@ -818,13 +823,24 @@ function render(){
   $("#kindChecks").innerHTML = KINDS.map(([k,l])=>`<label class="toggle"><input type="checkbox" data-kind="${k}" ${S.settings.noKinds.includes(k)?"checked":""}> ${l}</label>`).join("");
 }
 function leftoverNote(i){
-  const src = sourceOf(S.plan, i);
-  const when = j => (S.plan[j].d === S.plan[i].d ? "de hoy" : "del " + dayDate(S.plan[j].d).toLocaleDateString("es-CO",{weekday:"long"})) + " (" + MEALS[S.plan[j].m].toLowerCase() + ")";
-  if(src === null) return `<span class="small" style="color:var(--bad);display:block">Necesita frijoles uno o dos días antes: cámbialo o suelta el candado.</span>`;
-  if(src >= 0) return `<span class="small" style="color:var(--accent);display:block">Con los frijoles y el arroz ${when(src)}.</span>`;
-  const uses = S.plan.map((s,k)=>k).filter(k=>k>i && sourceOf(S.plan,k)===i);
-  if(uses.length) return `<span class="small" style="color:var(--warn);display:block">Cocina porción extra de frijoles y arroz: hay calentado ${uses.map(k=>S.plan[k].d===S.plan[i].d?"esta noche":"el "+dayDate(S.plan[k].d).toLocaleDateString("es-CO",{weekday:"long"})).join(" y ")}.</span>`;
-  return "";
+  const P = S.plan, r = R[P[i].r]; const out = [];
+  const wd = d => dayDate(d).toLocaleDateString("es-CO",{weekday:"long"});
+  const when = j => (P[j].d === P[i].d ? "de hoy" : "del " + wd(P[j].d)) + " (" + MEALS[P[j].m].toLowerCase() + ")";
+  const line = (c, t) => `<span class="small" style="color:var(--${c});display:block">${t}</span>`;
+  // este plato usa sobras
+  const src = sourceOf(P, i);
+  if(src === null) out.push(line("bad", r.after ? "Necesita frijoles hechos uno o dos días antes: cámbialo o suelta el candado." : "Necesita arroz cocido de uno o dos días antes: cámbialo o suelta el candado."));
+  else if(src >= 0) out.push(line("accent", `Con ${r.uses} ${when(src)}.`));
+  if(prepBroken(P, i)) out.push(line("bad", "Hay que dejarlo listo la noche anterior: no puede ir el primer día del mercado."));
+  // otros platos usan lo que sobre de este
+  const uses = P.map((s,k)=>k).filter(k=>k>i && sourceOf(P,k)===i);
+  if(uses.length){ const ex = [...new Set(uses.map(k=>R[P[k].r].extra))].join(" y ");
+    out.push(line("warn", `Cocina porción extra de ${ex}: ${[...new Set(uses.map(k=>R[P[k].r].n.toLowerCase()+" "+(P[k].d===P[i].d?"esta noche":"el "+wd(P[k].d))))].join(", ")}.`)); }
+  // última comida del día: lo que hay que dejar listo para mañana
+  const lastOfDay = !P[i+1] || P[i+1].d !== P[i].d;
+  if(lastOfDay){ const tasks = P.filter(s=>s.d===P[i].d+1 && R[s.r] && R[s.r].prep).map(s=>`${R[s.r].prep} para ${MEALS[s.m].toLowerCase()==="desayuno"?"el desayuno":MEALS[s.m].toLowerCase()==="almuerzo"?"el almuerzo":"la cena"} de mañana`);
+    if(tasks.length) out.push(line("warn", "Esta noche: " + [...new Set(tasks)].join("; ") + ".")); }
+  return out.join("");
 }
 function secOrder(){
   const saved = (S.settings.secOrder||[]).filter(id=>SEC[id]);
@@ -965,6 +981,7 @@ function openRecipe(id){
   const r=R[id], ppl=S.settings.people;
   $("#sheetBody").innerHTML = `<h2>${esc(r.n)}</h2><div class="small muted">Para ${ppl} ${ppl>1?"personas":"persona"} · ≈ ${money(perPlate(r)*ppl)} en ingredientes</div>
     <ul>${r.i.map(([iid,q])=>`<li>${esc(ING[iid].n)}: ${fmtQty(q*ppl, ING[iid].unit)}</li>`).join("")}</ul>
+    ${r.prep?`<p class="notice" style="margin:0">La noche anterior: ${esc(r.prep)}.</p>`:""}${r.uses?`<p class="notice" style="margin:0">Se hace con ${esc(r.uses)} que sobró de un plato de uno o dos días antes.</p>`:""}
     <p style="margin:0">${esc(r.p)}</p><button class="btn" id="closeSheet">Cerrar</button>`;
   $("#sheet").hidden=false; $("#closeSheet").focus();
 }
