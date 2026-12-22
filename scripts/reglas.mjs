@@ -6,7 +6,7 @@
 // Nada de comida ni artículos para mascotas, en ninguna regla.
 export const PETS = /\b(para (perros?|gatos?|mascotas?)|perros? (adulto|cachorro)|gatos? (adulto|gatito)|mascotas?|cachorros?|felix|pedigree|donkan|natupet|dog ?chow|cat ?chow|whiskas|ringo|chunky|pro ?plan|agility|filpo|nutrecan|mimaskot|felin[oa]?)\b/i;
 // Gramos aproximados de una unidad, para usar productos vendidos por kilo en ingredientes que la receta cuenta por unidad.
-export const GRAMS_PER_UNIT = { aguacate: 250, banano: 150, pimenton: 180, mazorca: 350, ahuyama: 2000 };
+export const GRAMS_PER_UNIT = { aguacate: 250, banano: 150, pimenton: 180, mazorca: 350, ahuyama: 2000, pepino: 250, mango: 350, papaya: 1200, pina: 1500 };
 // Al revés: ingredientes que la receta mide en gramos pero algunas tiendas venden por unidad (Carulla: "Cebolla Blanca 1 und").
 export const UNIT_GRAMS = { cebolla: 200, platano: 250, tomate: 120, zanahoria: 120, limon: 60, papa: 200, pimenton: 180, champinon: 250 };
 export const CATS = { fresh: /fruver|fruta|verdura|hortaliza/i, meat: /carne|pollo|pesca|carnicer|aves|res\b|cerdo/i };
@@ -91,4 +91,54 @@ export const RULES = {
   fresa:      { cat:"fresh", mc: /^fresas?\b(?!.*congel)/i, nc: /congelad|mermelada|yogur|bebida|helado|gelatina|pulpa|deshidrat|jugo|chicle|galleta|leche|org[aá]nic/i },
   espinaca:   { cat:"fresh", mc: /^espinacas?\b/i, nc: /congelad|crema|pasta|tortilla|org[aá]nic|baby/i },
   canela:     { mc: /^canela\b.*\b(molida|polvo)\b/i },
+  // ingredientes de recetas-extra.js
+  harinamaiz:    { mc: /^harina\b.*\bma[ií]z\b/i, nc: /trigo|natilla|fritos|colada/i },
+  harina:        { mc: /^harina\b.*\btrigo\b/i, nc: /integral|leudante|polvo para/i },
+  azucar:        { mc: /^az[uú]car\b.*\b(blanc|moren)/i, nc: /light|stevia|pulveriz|sobre/i },
+  fideo:         { mc: /^(pasta )?(fideos?|conchas?|caracol(es)?)\b/i, nc: /integral|sopa|instant/i },
+  penne:         { mc: /^(pasta )?(penne|fusilli|macarr|tornillos?)/i, nc: /integral|gluten|queso/i },
+  lasana:        { mc: /^(pasta|l[aá]minas?)\b.*las?a[gñ]n?a/i, nc: /integral|lista|boloñ|pollo/i },
+  maizpira:      { mc: /^ma[ií]z pira\b/i, nc: /microond|caramel/i },
+  miga:          { mc: /^(miga de pan|apanador|pan rallado)/i, nc: /picante/i },
+  soya:          { mc: /^salsa de so[yj]a\b/i, nc: /light|sin/i },
+  bbq:           { mc: /^salsa\b.*\bbbq\b|^salsa barbac/i, nc: /picante/i },
+  pastatomate:   { mc: /^pasta de tomate\b/i, nc: /sopa/i },
+  mostaza:       { mc: /^mostaza(?![a-z])/i, nc: /miel|dijon|grano|polvo/i },
+  vinagre:       { mc: /^vinagre\b.*\bblanco\b/i, nc: /bals|limpieza/i },
+  oregano:       { mc: /^or[eé]gano\b/i, nc: /fresco|entero grande/i },
+  color:         { mc: /^color\b/i, nc: /vegetal l[ií]quido/i },
+  bocadillo:     { mc: /^(bocadillo|lonja de guayaba)/i, nc: /arequipe|queso|light/i },
+  condensada:    { mc: /^leche condensada\b/i, nc: /light|deslac/i },
+  pasas:         { mc: /^(uvas )?pasas\b/i, nc: /chocolate|man[ií]|mezcla/i },
+  mani:          { mc: /^man[ií](?![a-z]).*\bsalado\b/i, nc: /chocolate|dulce|pasas|mezcla/i },
+  panarabe:      { mc: /^pan [aá]rabe\b/i, nc: /integral/i },
+  mogolla:       { mc: /^mogolla/i, nc: /integral|chicharr/i },
+  quesocrema:    { mc: /^queso crema\b/i, nc: /light|finas|sabor/i },
+  parmesano:     { mc: /^queso parmesano\b/i, nc: /bloque entero/i },
+  dobleCrema:    { mc: /^queso doble ?crema\b/i, nc: /light|rallado/i },
+  kumis:         { mc: /^kumis\b/i, nc: /light|sin az|cereal/i },
+  yogurfruta:    { mc: /^(yog(h)?urt?|bebida l[aá]ctea)\b.*\b(fresa|melocot|mora)/i, nc: /griego|light|cereal/i },
+  carnevegmix:   { mc: /(mezcla|mix).*(verduras|vegetales).*(congel|wok)|^verduras? (mixtas|para wok)/i, nc: /sopa|ensalada/i },
+  brocoli:       { mc: /^br[oó]coli\b/i, nc: /crema|sopa/i },
+  nuggets:       { mc: /^nuggets?\b.*pollo/i, nc: /vegetal/i },
+  dedospescado:  { mc: /^(deditos|palitos|dedos)\b.*(pescado|merluza)/i, nc: /queso/i },
+  tilapia:       { mc: /^(filetes? de )?tilapia\b/i, nc: /apanad|entera|roja entera/i },
+  polloMolido:   { mc: /(molida).*(pollo)|(pollo).*(molid)/i, nc: /hamburg|albond/i },
+  molidacerdo:   { mc: /molida.*cerdo|cerdo.*molid/i, nc: /hamburg|res/i },
+  costillacerdo: { mc: /^costillas? (de )?cerdo\b/i, nc: /ahumad|bbq|marinad/i },
+  carneasar:     { mc: /(res).*(para asar)|^(carne para asar|punta de anca|chatas?)\b/i, nc: /cerdo|marinad|hamburg|soya/i },
+  mortadela:     { mc: /^mortadela\b/i, nc: /pavo|ib[eé]ric/i },
+  salchichon:    { mc: /^salchich[oó]n\b/i, nc: /pollo|pavo/i },
+  morcilla:      { mc: /^(morcilla|rellena paisa)\b/i, nc: /snack/i },
+  sardina:       { mc: /^sardinas?\b/i, nc: /picante|snack/i },
+  cebollaroja:   { mc: /^cebollas? (roja|morada)\b/i, nc: /encurt|polvo/i },
+  pepino:        { mc: /^pepino( cohombro| com[uú]n)?\b/i, nc: /encurt|vinagre|dulce|relleno/i },
+  manzana:       { mc: /^manzanas?\b/i, nc: /jugo|compota|deshidrat|bebida|t[eé]/i },
+  naranja:       { mc: /^naranjas?\b/i, nc: /jugo|mermelada|bebida|tangelo/i },
+  mango:         { mc: /^mangos?\b/i, nc: /jugo|pulpa|deshidrat|bebida|compota/i },
+  papaya:        { mc: /^papayas?\b/i, nc: /deshidrat|bebida/i },
+  pina:          { mc: /^pi[ñn]as?\b/i, nc: /trozos|alm[ií]bar|jugo|pulpa|bebida|colada/i },
+  tomatearbol:   { mc: /^tomates? de [aá]rbol\b/i, nc: /pulpa|jugo/i },
+  mora:          { mc: /^(mora|pulpa de mora)\b/i, nc: /yogur|bebida|mermelada/i },
+  apio:          { mc: /^apio\b/i, nc: /sal|semilla/i },
 };

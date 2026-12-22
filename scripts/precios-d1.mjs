@@ -43,37 +43,46 @@ function parseSize(name) {
 // "x 6 und" multipack: "Huevos x 30" sin unidad
 function packCount(name) { const m = name.match(/\bx\s*(\d+)\b(?!\s*(g|gr|grs|ml|kg|l))/i); return m ? +m[1] : null; }
 
-const out = [];
-for (const [cat, catName] of Object.entries(CATS)) {
-  let from = 0, total = Infinity;
-  while (from < total && from < 2500) {
-    const { list, total: t } = await page(cat, from);
-    total = t;
-    for (const p of list) {
-      for (const it of p.items || []) {
-        const o = it.sellers?.[0]?.commertialOffer; if (!o || !o.Price) continue;
-        const sz = parseSize(it.nameComplete || p.productName) || (packCount(p.productName) ? { size: packCount(p.productName), unit: "und" } : null);
-        out.push({
-          id: it.itemId,
-          n: (it.nameComplete || p.productName).replace(/\s+/g, " ").trim(),
-          brand: p.brand,
-          cat: catName,
-          sub: (p.categories?.[0] || "").split("/").filter(Boolean).slice(1).join(" / "),
-          size: sz?.size ?? null, unit: sz?.unit ?? null,
-          price: o.Price, list: o.ListPrice > o.Price ? o.ListPrice : null,
-          promo: [...(o.Teasers || []), ...(o.DiscountHighLight || [])].map(x => x["<Name>k__BackingField"] || x.Name).filter(Boolean),
-          avail: o.AvailableQuantity > 0,
-          url: p.link,
-        });
+// Aseo del hogar y personal: va aparte, para la lista opcional de la app.
+const ASEO = { "6/52": "Aseo y limpieza", "12/96": "Papel higiénico y pañuelos", "12/95": "Jabonería", "12/91": "Cuidado oral", "12/89": "Cuidado capilar", "12/93": "Desodorantes", "12/97": "Protección femenina" };
+
+async function catalog(cats, file) {
+  const out = [];
+  for (const [cat, catName] of Object.entries(cats)) {
+    let from = 0, total = Infinity;
+    while (from < total && from < 2500) {
+      const { list, total: t } = await page(cat, from);
+      total = t;
+      for (const p of list) {
+        for (const it of p.items || []) {
+          const o = it.sellers?.[0]?.commertialOffer; if (!o || !o.Price) continue;
+          const sz = parseSize(it.nameComplete || p.productName) || (packCount(p.productName) ? { size: packCount(p.productName), unit: "und" } : null);
+          out.push({
+            id: it.itemId,
+            n: (it.nameComplete || p.productName).replace(/\s+/g, " ").trim(),
+            brand: p.brand,
+            cat: catName,
+            sub: (p.categories?.[0] || "").split("/").filter(Boolean).slice(1).join(" / "),
+            size: sz?.size ?? null, unit: sz?.unit ?? null,
+            price: o.Price, list: o.ListPrice > o.Price ? o.ListPrice : null,
+            promo: [...(o.Teasers || []), ...(o.DiscountHighLight || [])].map(x => x["<Name>k__BackingField"] || x.Name).filter(Boolean),
+            avail: o.AvailableQuantity > 0,
+            url: p.link,
+          });
+        }
       }
+      from += 50;
+      await sleep(900);
     }
-    from += 50;
-    await sleep(900);
+    console.log(`${catName}: ${total} productos`);
   }
-  console.log(`${catName}: ${total} productos`);
+  // sin duplicados
+  const seen = new Set(); const items = out.filter(x => !seen.has(x.id) && seen.add(x.id));
+  if (!items.length) throw new Error("Sin productos para " + file);
+  await mkdir(new URL("../data/", import.meta.url), { recursive: true });
+  await writeFile(new URL(`../data/${file}`, import.meta.url), JSON.stringify({ store: "D1", source: "d1.com.co", updated: new Date().toISOString(), items }));
+  console.log(`Listo ${file}: ${items.length} productos, ${items.filter(x => x.list).length} con descuento, ${items.filter(x => !x.size).length} sin tamaño leído`);
 }
-// sin duplicados
-const seen = new Set(); const items = out.filter(x => !seen.has(x.id) && seen.add(x.id));
-await mkdir(new URL("../data/", import.meta.url), { recursive: true });
-await writeFile(new URL("../data/d1.json", import.meta.url), JSON.stringify({ store: "D1", source: "d1.com.co", updated: new Date().toISOString(), items }));
-console.log(`Listo: ${items.length} productos, ${items.filter(x => x.list).length} con descuento, ${items.filter(x => !x.size).length} sin tamaño leído`);
+
+await catalog(CATS, "d1.json");
+await catalog(ASEO, "d1-aseo.json");

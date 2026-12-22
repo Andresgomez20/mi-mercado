@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi mercado</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Mi mercado">
 <meta name="theme-color" content="#f4f6f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121814" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,14 +65,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chip.bad { background: var(--bad-soft); color: var(--bad); }
 
 main .wrap { padding-block: 16px 24px; }
-.stack { display: grid; gap: 12px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 99px;
   border: 1px solid var(--line); background: var(--surface); font-weight: 600; transition: transform .1s, background .15s; }
 .btn:active { transform: scale(.97); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.small { min-height: 36px; padding: 0 12px; font-size: 14px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-#ingList > .card, #recipeList > .card, #listGroups .item, #days > .day { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+#ingList > .card, #recipeList > .card, #days > .day { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
 .note { font-size: 14px; color: var(--muted); margin: 0; }
 .notice { font-size: 14px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--warn-soft); color: var(--warn); }
@@ -199,6 +203,65 @@ body.starting .tabs, body.starting .top { display: none; }
   .plain:hover b { color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Cara amable ---------- */
+:root { --r: 20px; --r-sm: 12px; --tile: #eef3e6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tile: #26332a; } }
+:root[data-theme="dark"] { --tile: #26332a; }
+h1 { font-size: 26px; }
+.em-tile { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--tile); font-size: 30px; line-height: 1; flex: none;
+  font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+.em-tile.big { width: 76px; height: 76px; border-radius: 24px; font-size: 44px; }
+.card.day { padding: 6px 14px 10px; }
+.day h3 { padding-top: 10px; }
+.meal { display: block; padding: 12px 0; }
+.meal-label { margin-bottom: 6px; }
+.meal-main { display: flex; gap: 12px; align-items: center; width: 100%; }
+.meal-main b { line-height: 1.3; }
+.meal-actions { margin-top: 8px; padding-left: 68px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 14px; }
+.pill svg { width: 16px; height: 16px; }
+.pill[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.filters { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+.filters .pick { white-space: nowrap; flex: none; min-height: 40px; padding: 7px 14px; }
+.rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.rcard { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: grid; gap: 6px; align-content: start; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); content-visibility: auto; contain-intrinsic-size: auto 160px; }
+.rcard b { font-size: 15px; line-height: 1.3; }
+.rcard .fav-mark { position: absolute; top: 10px; right: 12px; color: var(--bad); font-size: 18px; }
+.rcard.dim { opacity: .55; }
+.rcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: var(--r); }
+.choice > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.3; }
+.choice:focus-visible { outline: 2px solid var(--accent); }
+.sheet-head { display: flex; gap: 14px; align-items: center; }
+.sheet-body ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.sheet-body h3 { margin-top: 4px; }
+.store-card { grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+.store-card > .em-tile { grid-row: span 2; font-family: var(--font-display); font-weight: 600; font-size: 24px; color: #fff; }
+.tabs .row { grid-template-columns: repeat(4, 1fr); }
+.tabs button svg { width: 26px; height: 26px; box-sizing: content-box; padding: 3px 16px; border-radius: 99px; transition: background .2s; }
+.tabs button svg .fill { fill: currentColor; stroke: none; opacity: .18; }
+.tabs button[aria-selected="true"] svg { background: var(--accent-soft); }
+#view-start .btn { width: 100%; min-height: 48px; margin-top: 8px; }
+/* ---------- Lista plegable ---------- */
+details.sec { margin-top: 10px; padding: 0 14px; }
+details.sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 56px; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary .sn { flex: 1; font-weight: 600; line-height: 1.3; }
+details.sec > summary .cnt { font-size: 13px; color: var(--muted); white-space: nowrap; }
+details.sec > summary .cnt.done { color: var(--accent); font-weight: 600; }
+details.sec > summary::after { content: "▾"; color: var(--muted); }
+details.sec:not([open]) > summary::after { content: "▸"; }
+details.sec[open] > summary { border-bottom: 1px solid var(--line); }
+#listGroups .icon-btn { width: 36px; height: 36px; }
+/* ---------- Fotos ---------- */
+.ph { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; background: var(--tile); flex: none; }
+.ph.wide, .rcard .em-tile.wide { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 14px; }
+.ph.hero { width: 100%; height: auto; max-height: 260px; aspect-ratio: 4 / 3; border-radius: 16px; }
+.meal-actions { padding-left: 76px; }
+.sheet-body > * { min-width: 0; }
+.sheet-body a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -220,23 +283,24 @@ body.starting .tabs, body.starting .top { display: none; }
     <section class="view stack" id="view-start" hidden aria-labelledby="t-start">
       <div class="wiz-top">
         <button class="link-btn" id="wizBack">Atrás</button>
-        <span class="small muted" id="wizCount">Paso 1 de 7</span>
+        <span class="small muted" id="wizCount">Paso 1 de 4</span>
       </div>
       <div class="bar"><span id="wizBar" style="width:14%"></span></div>
       <h1 id="t-start" class="wiz-title">¿Dónde vas a hacer el mercado?</h1>
       <p class="note" id="wizSub"></p>
       <div id="wizBody" class="stack"></div>
       <button class="btn primary" id="wizNext">Siguiente</button>
+      <button class="btn" id="wizMore" hidden>Antes, decir qué no como o no tengo</button>
     </section>
 
     <section class="view stack" id="view-menu" aria-labelledby="t-menu">
       <div class="top-row">
-        <h1 id="t-menu">Menú</h1>
-        <button class="btn primary small" id="regen">Armar otro menú</button>
+        <h1 id="t-menu">Tu menú</h1>
+        <button class="btn primary small" id="regen">✨ Otro menú</button>
       </div>
       <p class="note" id="storeNote"></p>
       <p class="note" style="margin-top:-6px"><button class="link-btn" data-gotaste="1">Alergias y lo que no te gusta</button></p>
-      <p class="note">Toca un plato para ver la receta. El candado lo deja fijo y las flechas traen otro.</p>
+      <p class="note">Toca un plato para ver cómo se hace. Si no te provoca, dale a Cambiar.</p>
       <div id="days" class="stack"></div>
     </section>
 
@@ -246,15 +310,19 @@ body.starting .tabs, body.starting .top { display: none; }
         <button class="btn small" id="copyList">Copiar lista</button>
       </div>
       <p class="note">Marca lo que echas al carrito. Si en la tienda el precio es otro, corrígelo: queda guardado para la próxima vez.</p>
-      <div class="card stack"><h2>¿Dónde sale más barato?</h2><div id="bestRows"></div></div>
-      <details class="card"><summary style="cursor:pointer;font-weight:600">Tu menú en otras tiendas</summary><div id="compareRows" style="margin-top:8px"></div></details>
       <div class="card top-row"><span>En el carrito</span><b class="num" id="cartTotal">$0</b></div>
       <div id="freshNote" class="notice" hidden></div>
+      <details class="card group" id="aseoCard" hidden><summary><span>🧽 Aseo (opcional)</span><span class="sum" id="aseoSum"></span></summary>
+        <div class="stack" style="margin-top:8px"><p class="note">Toca lo que te falte: entra a la lista y suma al presupuesto. Precios de D1.</p><div id="aseoBody" class="stack"></div></div></details>
+      <div class="btn-row"><button class="pill" id="foldAll">Plegar todo</button><button class="pill" id="sortSecs" aria-pressed="false">↕ Ordenar secciones</button></div>
       <div id="listGroups"></div>
-      <button class="link-btn" id="goOrder" style="justify-self:start">Cambiar el orden de las secciones</button>
+      <div class="card stack"><h2>¿Dónde sale más barato?</h2><div id="bestRows"></div></div>
+      <details class="card"><summary style="cursor:pointer;font-weight:600">Tu menú en otras tiendas</summary><div id="compareRows" style="margin-top:8px"></div></details>
+      <button class="btn" id="goBrands">Cambiar marcas y ver precios</button>
     </section>
 
     <section class="view stack" id="view-products" hidden aria-labelledby="t-pro">
+      <button class="link-btn" id="backList" style="justify-self:start">‹ Volver al mercado</button>
       <h1 id="t-pro">Productos y marcas</h1>
       <p class="note" id="catalogInfo"></p>
       <label class="field"><span class="lbl">Buscar ingrediente</span><input class="search" type="search" id="prodSearch" placeholder="Ej.: arroz, huevo, pollo…" autocomplete="off" spellcheck="false"></label>
@@ -263,8 +331,11 @@ body.starting .tabs, body.starting .top { display: none; }
 
     <section class="view stack" id="view-recipes" hidden aria-labelledby="t-rec">
       <h1 id="t-rec">Recetas</h1>
-      <p class="note">Activa o desactiva cada tipo de receta, y dentro de cada tipo desmarca las que no quieres ver en el menú.</p>
-      <div id="recipeList" class="stack"></div>
+      <label class="field"><span class="sr">Buscar receta</span><input class="search" type="search" id="recSearch" placeholder="Buscar: pollo, arepa, pasta…" autocomplete="off"></label>
+      <div class="filters" id="recFilters"></div>
+      <p class="note" id="recCount"></p>
+      <div class="rgrid" id="recipeList"></div>
+      <details class="card group"><summary><span>Tipos de receta</span></summary><div id="groupList" class="stack" style="margin-top:8px"></div></details>
     </section>
 
     <section class="view stack" id="view-settings" hidden aria-labelledby="t-set">
@@ -331,17 +402,19 @@ body.starting .tabs, body.starting .top { display: none; }
 
 <nav class="tabs" aria-label="Secciones">
   <div class="row" role="tablist">
-    <button role="tab" data-view="menu" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Menú</button>
-    <button role="tab" data-view="list" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Lista</button>
-    <button role="tab" data-view="products" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Marcas</button>
-    <button role="tab" data-view="recipes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 13h16a8 8 0 0 1-16 0zM8 9c0-2 2-2 2-4M13 9c0-2 2-2 2-4"/></svg>Recetas</button>
-    <button role="tab" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
+    <button role="tab" data-view="menu" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M4 12h16a8 8 0 0 1-16 0zM9 8c-1-1.5 1-2.500 0-4M14 8c-1-1.500 1-2.500 0-4"/></svg>Menú</button>
+    <button role="tab" data-view="list" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M5 9h14l-1.6 11H6.600z"/><path d="M5 9h14l-1.600 11H6.600zM8.500 9a3.500 5 0 0 1 7 0"/></svg>Mercado</button>
+    <button role="tab" data-view="recipes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fill" d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1z"/><path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13"/></svg>Recetas</button>
+    <button role="tab" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="fill" cx="12" cy="8" r="4"/><circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg>Mis gustos</button>
   </div>
 </nav>
 
 <div class="sheet" id="sheet" hidden><div class="sheet-body" id="sheetBody" role="dialog" aria-modal="true" aria-label="Receta" tabindex="-1"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="recetas-extra.js"></script>
+<script src="preparaciones.js"></script>
+<script src="fotos.js"></script>
 <script>
 "use strict";
 /* ---------- Ingredientes genéricos → productos reales de D1 ----------
@@ -363,7 +436,7 @@ const INGREDIENTS = [
   {id:"garbanzo", n:"Garbanzo", unit:"g", match:/^garbanzo/i},
   {id:"basa", n:"Filete de basa", unit:"g", match:/^(filete|postas) de basa/i, kind:"pescado"},
   {id:"milpollo", n:"Milanesa de pollo apanada", unit:"g", match:/^milanesa de pollo/i, kind:"pollo"},
-  {id:"milcerdo", n:"Milanesa de cerdo", unit:"g", match:/^milanesa de cerdo/i, kind:"cerdo"},
+  {id:"milcerdo", n:"Milanesa de cerdo", unit:"g", match:/^milanesa (de )?cerdo/i, kind:"cerdo"},
   {id:"menudencia", n:"Menudencias de pollo", unit:"g", match:/^menudencias/i, kind:"pollo"},
   {id:"jamon", n:"Jamón", unit:"g", match:/^jam[oó]n (de cerdo viand|sandwich)/i, kind:"cerdo"},
   {id:"pan", n:"Pan tajado", unit:"g", match:/^pan tajado (blanco|mantequilla)/i},
@@ -474,7 +547,7 @@ const RECIPES = [
   {id:"arepaquesito", n:"Arepa con quesito y chocolate", t:"DC", i:[["arepa",100],["queso",50],["chocolate",20],["leche",200],["margarina",5]],
    p:"Asa la arepa con un poquito de mantequilla y sírvela con quesito. Chocolate: disuelve la pastilla en leche caliente y bate con molinillo."},
   // after: solo va si uno de estos platos se hizo antes (hasta "within" días); sus frijoles y arroz se cocinan de más ese día.
-  {id:"calentado", n:"Calentado con huevo y arepa", t:"DC", after:["frijolesgarra","bandeja","frijoleschicharron"], within:2, uses:"los frijoles y el arroz", extra:"frijoles y arroz", i:[["frijol",50],["arroz",50],["huevo",1],["arepa",100],["cafe",10],["leche",150],...B],
+  {id:"calentado", n:"Calentado con huevo y arepa", t:"DC", after:["frijolesgarra","bandeja","frijoleschicharron"], within:1, uses:"los frijoles y el arroz", extra:"frijoles y arroz", i:[["frijol",50],["arroz",50],["huevo",1],["arepa",100],["cafe",10],["leche",150],...B],
    p:"Se hace con los frijoles y el arroz que sobraron (el día de los frijoles cocina una porción extra; la cantidad ya está sumada en la lista). Caliéntalos en sartén con un poco de hogao. Con huevo frito, arepa y café con leche."},
   {id:"pericoarepa", n:"Huevos pericos con arepa", t:"DC", i:[["huevo",2],["arepa",100],["tomate",40],["larga",15],["cafe",10],["leche",150],["sal",1],["aceite",5]],
    p:"Sofríe tomate y cebolla larga, agrega los huevos batidos y revuelve. Con arepa asada y café con leche."},
@@ -511,7 +584,7 @@ const RECIPES = [
    p:"Dora la pechuga en trozos, saca. Sofríe cebolla y champiñones, agrega la crema de leche y el pollo; 5 min. Con arroz."},
   {id:"espaguetispollo", n:"Espaguetis con pollo y verduras", t:"AC", i:[["pasta",100],["pechuga",80],["zanahoria",30],["pimenton",.15],["cebolla",20],["crema",20],...B],
    p:"Cocina la pasta. Saltea el pollo en tiras con cebolla, pimentón y zanahoria en julianas, agrega la crema y mezcla con la pasta."},
-  {id:"arrozsalchicha", n:"Arroz con salchicha y verduras", t:"AC", afterIng:"arroz", within:2, uses:"el arroz", extra:"arroz", i:[["arroz",80],["salchicha",70],["arveja",30],["zanahoria",20],["huevo",.5],["cebolla",20],...B],
+  {id:"arrozsalchicha", n:"Arroz con salchicha y verduras", t:"AC", afterIng:"arroz", within:1, uses:"el arroz", extra:"arroz", i:[["arroz",80],["salchicha",70],["arveja",30],["zanahoria",20],["huevo",.5],["cebolla",20],...B],
    p:"Arroz blanco del día anterior salteado con la salchicha en rodajas, la arveja, zanahoria, cebolla y huevo revuelto."},
   {id:"cremaahuyama", n:"Crema de ahuyama con pollo desmechado", t:"C", tools:[["licuadora"]], i:[["ahuyama",.12],["muslo",80],["cebolla",20],["leche",60],["cubo",3],...B],
    p:"Cocina la ahuyama en cubos con cebolla y caldo 20 min y licúa con la leche. Aparte cocina y desmecha el pollo y ponlo por encima."},
@@ -567,7 +640,7 @@ const RECIPES = [
    p:"Pon una tortilla en el sartén a fuego bajo, úntale salsa de tomate, queso, jamón y champiñones. Tapa 4 a 5 min hasta que el queso se derrita y la base quede crocante."},
   {id:"pastaunaolla", g:"tasty", n:"Pasta cremosa con pollo y champiñones en una olla", t:"AC", i:[["pasta",100],["pechuga",100],["champinon",50],["crema",40],["cebolla",20],["cubo",3],...B],
    p:"Dora el pollo en trozos en una olla, agrega cebolla y champiñones, luego la pasta cruda partida, el caldo y agua que la cubra. Cocina revolviendo hasta que la pasta esté lista y termina con la crema."},
-  {id:"arrozfrito", g:"tasty", n:"Arroz frito con huevo y verduras", t:"AC", afterIng:"arroz", within:2, uses:"el arroz", extra:"arroz", i:[["arroz",80],["huevo",1],["arveja",30],["zanahoria",30],["larga",15],["salchicha",40],...B],
+  {id:"arrozfrito", g:"tasty", n:"Arroz frito con huevo y verduras", t:"AC", afterIng:"arroz", within:1, uses:"el arroz", extra:"arroz", i:[["arroz",80],["huevo",1],["arveja",30],["zanahoria",30],["larga",15],["salchicha",40],...B],
    p:"Usa arroz cocido del día anterior. Saltea zanahoria, arveja y salchicha a fuego alto, agrega el arroz, haz un espacio y revuelve el huevo ahí. Mezcla y cebolla larga al final."},
   {id:"papasrellenas", g:"tasty", n:"Papas al horno rellenas de queso y tocineta", t:"C", tools:[["horno","freidora","microondas"]], tips:{freidora:"En freidora de aire: gratina 6 a 8 min a 180 °C.", microondas:"En microondas: cocina las papas pinchadas 8 a 10 min y luego 1 min más con el queso encima."}, i:[["papa",250],["mozzarella",40],["tocineta",25],["crema",20],["larga",10],["sal",1]],
    p:"Cocina las papas enteras hasta que estén blandas, ábrelas por arriba, aplasta un poco el centro con crema y sal, y rellena con queso y tocineta picada. Horno 10 min hasta gratinar."},
@@ -596,20 +669,27 @@ const RECIPES = [
    p:"Granola en un tazón con leche fría y banano en rodajas."},
 ];
 
+/* Dibujo y minutos de las recetas de arriba; las demás vienen de recetas-extra.js */
+const EXTRA_SEC = {};
+for(const m of "frijolesgarra 🫘 70,bandeja 🍽️ 80,sancocho 🍲 60,sudadopollo 🍗 45,arrozpollo 🍛 45,lentejas 🥣 40,sudadores 🥩 55,molidacriolla 🥔 30,cerdosalsa 🐖 35,pechuga 🍗 25,bolonesa 🍝 30,pastaatun 🍝 20,arrozatun 🍚 25,salchichapapa 🌭 30,arrozhuevo 🍳 25,arepachorizo 🫓 20,sopaverduras 🥣 40,arepaquesito 🫓 15,calentado 🍳 15,pericoarepa 🍳 15,aguapanela ☕ 10,avena 🥣 10,arrozchorizo 🍛 35,frijoleschicharron 🫘 70,lentejaschorizo 🥣 40,garbanzosgarra 🧆 60,basa 🐟 35,milanesapollo 🍗 25,chuletacerdo 🥩 30,albondigas 🧆 40,sopapasta 🍜 40,sancochores 🍲 75,pollohorno 🍗 55,menudencias 🍲 40,pechugachampi 🍄 30,espaguetispollo 🍝 30,arrozsalchicha 🍚 20,cremaahuyama 🎃 35,arepacarne 🫓 20,patacon 🍌 25,perros 🌭 10,empanadas 🥟 20,sandwich 🥪 10,huevossalchicha 🍳 15,arepachoclo 🌽 10,panchocolate 🍫 10,tostadaaguacate 🥑 10,tostadatocineta 🥓 15,sandwichomelette 🥪 15,huevocanasta 🍳 10,tostadasfrancesas 🍞 15,pancakes 🥞 20,bowlyogur 🍓 5,overnightoats 🥛 5,burritodesayuno 🌯 15,aguacaterelleno 🥑 20,omeletteespinaca 🥬 15,smoothiemani 🥤 5,quesadillas 🫓 25,wrapspollo 🌯 25,pizzatortilla 🍕 15,pastaunaolla 🍝 30,arrozfrito 🥡 20,papasrellenas 🥔 40,hamburguesa 🍔 25,bowlpollo 🥗 30,pollocrocante 🍗 35,huevossalsa 🍳 25,galletasquesito 🧀 5,galletasmani 🥜 5,lechegalletas 🥛 3,pannucita 🍫 5,panarequipe 🍯 10,parfaitgalleta 🍨 5,granolaleche 🥣 3".split(",")){ const [id,em,min] = m.split(" "); const r = RECIPES.find(x=>x.id===id); if(r){ r.em = em; r.min = +min; } }
+addExtras(INGREDIENTS, RECIPES, B, EXTRA_SEC);
+
 /* Secciones de la tienda: cada ingrediente va en la sección donde está en un D1.
    El orden por defecto deja lo refrigerado y congelado para el final, para que no se caliente en el carrito. */
 const SECTIONS = [
-  {id:"fruver",   n:"Frutas y verduras",            items:["tomate","cebolla","larga","zanahoria","pimenton","cilantro","limon","aguacate","banano","lechuga","papa","criolla","platano","ajo","champinon","ahuyama","mazorca","fresa","espinaca"]},
+  {id:"fruver",   n:"Frutas y verduras",            items:["tomate","cebolla","larga","pimenton","limon","aguacate","banano","papa","criolla","platano","ajo","ahuyama","mazorca"]},
+  {id:"neveraverde", n:"Nevera de verduras",          items:["lechuga","zanahoria","cilantro","espinaca","champinon","fresa"]},
   {id:"granos",   n:"Granos, pasta y panela",       items:["arroz","lentejas","frijol","garbanzo","pasta","avena","panela"]},
   {id:"enlatados",n:"Enlatados y salsas",           items:["atun","arveja","maiz","salsa","mayonesa"]},
   {id:"aceites",  n:"Aceites, margarina y condimentos", items:["aceite","margarina","sal","cubo","comino","canela"]},
   {id:"cafe",     n:"Café y chocolate",             items:["cafe","chocolate"]},
   {id:"dulces",   n:"Cereales, galletas y dulces",  items:["granola","hojuela","pancake","galletasal","galletadulce","miel","mermelada","cremamani","nucita","arequipe"]},
   {id:"panaderia",n:"Panadería",                    items:["pan","panperro","panhamburguesa","tortilla"]},
-  {id:"lacteos",  n:"Lácteos, huevos y arepas",     items:["huevo","leche","queso","mozzarella","yogur","crema","arepa","arepachoclo"]},
+  {id:"lacteos",  n:"Nevera: lácteos, huevos y arepas",     items:["huevo","leche","queso","mozzarella","yogur","crema","arepa","arepachoclo"]},
   {id:"congelados",n:"Congelados",                  items:["francesa","empanada"]},
-  {id:"carnes",   n:"Carnes, pollo y embutidos",    items:["muslo","pechuga","molida","res","cerdo","chorizo","chicharron","pezuna","salchicha","basa","milpollo","milcerdo","menudencia","jamon","tocineta"]},
+  {id:"carnes",   n:"Nevera: carnes, pollo y embutidos",    items:["muslo","pechuga","molida","res","cerdo","chorizo","chicharron","pezuna","salchicha","basa","milpollo","milcerdo","menudencia","jamon","tocineta"]},
 ];
+for(const [iid,sec] of Object.entries(EXTRA_SEC)) SECTIONS.find(s=>s.id===sec).items.push(iid);
 const SEC_OF = Object.fromEntries(SECTIONS.flatMap(s=>s.items.map(i=>[i,s.id])));
 const SEC = Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
 const GROUPS = [
@@ -629,24 +709,24 @@ const TOOLS = [
 ];
 /* Alergias y dietas: qué ingredientes saca cada una. */
 const ALLERGIES = [
-  {id:"lacteos", n:"Lácteos", ings:["leche","queso","mozzarella","yogur","crema","arequipe"]},
+  {id:"lacteos", n:"Lácteos", ings:["leche","queso","mozzarella","yogur","crema","arequipe","quesocrema","parmesano","dobleCrema","kumis","yogurfruta","condensada"]},
   {id:"huevo", n:"Huevo", ings:["huevo","mayonesa","pancake"]},
-  {id:"gluten", n:"Gluten (trigo)", ings:["pan","panperro","panhamburguesa","pasta","galletasal","galletadulce","tortilla","pancake","empanada","milpollo","milcerdo","avena","granola","hojuela"]},
-  {id:"mani", n:"Maní", ings:["cremamani"]},
-  {id:"pescado", n:"Pescado y mariscos", ings:["atun","basa"]},
+  {id:"gluten", n:"Gluten (trigo)", ings:["pan","panperro","panhamburguesa","pasta","galletasal","galletadulce","tortilla","pancake","empanada","milpollo","milcerdo","avena","granola","hojuela","harina","fideo","penne","lasana","miga","panarabe","mogolla","nuggets","dedospescado","soya"]},
+  {id:"mani", n:"Maní", ings:["cremamani","mani"]},
+  {id:"pescado", n:"Pescado y mariscos", ings:["atun","basa","sardina","tilapia","dedospescado"]},
   {id:"vegetariano", n:"Soy vegetariano", kinds:["pollo","res","cerdo","pescado"]},
 ];
 /* Alimentos para marcar "no me gusta". Los que solo dan sabor (soft) se quitan de la receta en vez de sacarla del menú. */
 const DISLIKES = ["cebolla","larga","pimenton","cilantro","champinon","aguacate","platano","criolla","ahuyama","espinaca","mazorca","arveja",
-  "lentejas","frijol","garbanzo","atun","basa","menudencia","pezuna","chicharron","tocineta","salchicha","chorizo","jamon","cerdo","res","yogur","mayonesa","arequipe"];
+  "lentejas","frijol","garbanzo","atun","basa","menudencia","pezuna","chicharron","tocineta","salchicha","chorizo","jamon","cerdo","res","yogur","mayonesa","arequipe","brocoli","pepino","cebollaroja","sardina","tilapia","morcilla","mortadela","pina","papaya","manzana","mango"];
 const FOOD = {cebolla:["🧅","Cebolla"], larga:["🌱","Cebolla larga"], pimenton:["🫑","Pimentón"], cilantro:["🌿","Cilantro"], champinon:["🍄","Champiñones"],
   aguacate:["🥑","Aguacate"], platano:["🍌","Plátano"], criolla:["🥔","Papa criolla"], ahuyama:["🎃","Ahuyama"], espinaca:["🥬","Espinaca"], mazorca:["🌽","Mazorca"],
   arveja:["🫛","Arveja"], lentejas:["🥣","Lentejas"], frijol:["🫘","Frijoles"], garbanzo:["🧆","Garbanzos"], atun:["🥫","Atún"], basa:["🐟","Pescado"],
   menudencia:["🍢","Menudencias"], pezuna:["🐷","Pezuña"], chicharron:["🥓","Chicharrón"], tocineta:["🥓","Tocineta"], salchicha:["🌭","Salchicha"], chorizo:["🍖","Chorizo"],
-  jamon:["🥪","Jamón"], cerdo:["🐖","Cerdo"], res:["🥩","Carne de res"], yogur:["🥛","Yogur"], mayonesa:["🫙","Mayonesa"], arequipe:["🍯","Arequipe"]};
+  jamon:["🥪","Jamón"], brocoli:["🥦","Brócoli"], pepino:["🥒","Pepino"], cebollaroja:["🧅","Cebolla roja"], sardina:["🥫","Sardinas"], tilapia:["🐠","Tilapia"], morcilla:["🌭","Morcilla"], mortadela:["🥪","Mortadela"], pina:["🍍","Piña"], papaya:["🍈","Papaya"], manzana:["🍎","Manzana"], mango:["🥭","Mango"], cerdo:["🐖","Cerdo"], res:["🥩","Carne de res"], yogur:["🥛","Yogur"], mayonesa:["🫙","Mayonesa"], arequipe:["🍯","Arequipe"]};
 const ALLERGY_EM = {lacteos:"🥛", huevo:"🥚", gluten:"🌾", mani:"🥜", pescado:"🐟", vegetariano:"🥗"};
 const KIND_EM = {pollo:"🍗", res:"🥩", cerdo:"🐖", pescado:"🐟"};
-const SOFT = new Set(["cebolla","larga","pimenton","cilantro","comino","limon","champinon","arveja","mazorca"]);
+const SOFT = new Set(["cebolla","larga","pimenton","cilantro","comino","limon","champinon","arveja","mazorca","apio","cebollaroja"]);
 const allergyIngs = () => new Set(ALLERGIES.filter(a=>(S.settings.allergies||[]).includes(a.id)).flatMap(a=>a.ings||[]));
 const allergyKinds = () => new Set(ALLERGIES.filter(a=>(S.settings.allergies||[]).includes(a.id)).flatMap(a=>a.kinds||[]));
 const TOOL_N = Object.fromEntries(TOOLS.map(t=>[t.id,t.n]));
@@ -668,7 +748,7 @@ function defaults(){
     choice:{},      // ingrediente → id de producto D1 elegido (si no: automático)
     storePrice:{},  // id producto D1 → {price, date} corregido en la tienda
     manual:{}, // tienda → ingrediente → {brand, size, price, date} anotados por ti (si un producto no está en la web)
-    excluded:[], offRecipes:[], plan:[], checked:{}, have:{}, buyBasic:{}, createdAt:null
+    aseo:{}, aseoPick:{}, excluded:[], offRecipes:[], favs:[], secMap:{}, closed:{}, plan:[], checked:{}, have:{}, buyBasic:{}, createdAt:null
   };
 }
 function load(){
@@ -751,7 +831,9 @@ function recipeOk(r, ignoreOff){
 const groupOn = r => (S.settings.groups||{})[r.g||"trad"] !== false;
 function candidates(meal){ return RECIPES.filter(r=>r.t.includes(meal) && groupOn(r) && recipeOk(r)); }
 function half(slot){ return S.settings.split && slot.d >= Math.ceil(S.settings.days/2) ? 2 : 1; }
-function isFresh(ingId){ return SEC_OF[ingId] === "fruver"; }
+function isFresh(ingId){ return ["fruver","neveraverde"].includes(SEC_OF[ingId]); }
+// Dónde está cada cosa en TU tienda: si moviste un producto, manda eso.
+const secOf = iid => { const m = (S.secMap||{})[iid]; return SEC[m] ? m : SEC_OF[iid] || "otros"; };
 
 function needs(plan){ // clave: ingrediente o ingrediente#2 (segunda compra de frescos)
   const n = {}; const ppl = S.settings.people;
@@ -805,7 +887,7 @@ function score(plan){
     if(!S.settings.split && R[s.r].f && s.d > 7) lateFresh += (s.d - 7);
   });
   for(const k in count){ rep += Math.max(0,count[k]-1); overLim += Math.max(0,count[k]-maxRep); }
-  return Math.max(0,total-budget)*4 + overLim*1e6 + deps*1e7 - reuse*2500 + rep*1500 + consec*6000 + lateFresh*900 + total*0.05;
+  return Math.max(0,total+aseoTotal()-budget)*4 + overLim*1e6 + deps*1e7 - reuse*2500 + rep*1500 - plan.reduce((a,s)=>a+((S.favs||[]).includes(s.r)?800:0),0) + consec*6000 + lateFresh*900 + total*0.05;
 }
 function slotsTemplate(){ const m=S.settings.meals, out=[];
   for(let d=0; d<S.settings.days; d++) for(const k of ["D","A","C"]) if(m[k]) out.push({d, m:k, r:null, lock:false});
@@ -870,7 +952,8 @@ const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 function render(){
   if(!CATALOG) return;
-  const {total, lines} = costOf(S.plan); const budget = S.settings.budget;
+  const food = costOf(S.plan), budget = S.settings.budget; const lines = [...food.lines, ...aseoLines()], total = food.total + aseoTotal();
+  renderAseo();
   $("#totalLabel").textContent = money(total);
   $("#budgetLabel").textContent = S.settings.noBudget ? "" : "de " + money(budget);
   $("#bar").classList.toggle("over", total>budget);
@@ -895,33 +978,36 @@ function render(){
     const card = document.createElement("div"); card.className="card day";
     card.innerHTML = `<h3>${dayName(d)}</h3>` + slots.map(([s,i])=>{ const r=R[s.r];
       return `<div class="meal"><div class="meal-label">${MEALS[s.m]}</div>
-        <div>${r?`<button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted num">≈ ${money(perPlate(r))} por plato</span></button>${leftoverNote(i)}`:'<b>Sin opciones</b><span class="small muted">Revisa lo que excluiste</span>'}</div>
-        <div class="meal-actions"><button class="icon-btn" data-lock="${i}" aria-pressed="${s.lock}" aria-label="${s.lock?"Soltar":"Fijar"} ${r?esc(r.n):""}">${ICON_LOCK}</button>
-        <button class="icon-btn" data-swap="${i}" aria-label="Cambiar ${r?esc(r.n):"plato"}" ${s.lock?"disabled":""}>${ICON_SWAP}</button></div></div>`; }).join("");
+        ${r?`<button class="plain" data-recipe="${r.id}"><span class="meal-main">${pic(r)}<span><b>${esc(r.n)}</b><span class="small muted num">⏱ ${r.min} min · ${money(perPlate(r))} por plato</span></span></span></button>${leftoverNote(i)}`:'<b>Sin opciones</b><span class="small muted">Revisa lo que excluiste</span>'}
+        <div class="meal-actions"><button class="pill" data-choose="${i}" ${s.lock?"disabled style=\"opacity:.4\"":""} aria-label="Cambiar ${r?esc(r.n):"plato"}">${ICON_SWAP}Cambiar</button>
+        <button class="pill" data-lock="${i}" aria-pressed="${s.lock}" aria-label="${s.lock?"Soltar":"Dejar fijo"} ${r?esc(r.n):""}">${ICON_LOCK}${s.lock?"Fijo":"Fijar"}</button></div></div>`; }).join("");
     days.appendChild(card);
   }
 
   // Lista
   let cart = 0; const groups = {};
   for(const l of lines){
-    const g = l.second ? "segunda" : (SEC_OF[l.ing.id] || "otros");
+    const g = l.aseo ? "aseo" : l.second ? "segunda" : secOf(l.ing.id);
     (groups[g]=groups[g]||[]).push(l); if(l.counts && S.checked[l.key]) cart += l.line;
   }
   $("#cartTotal").textContent = money(cart);
   renderCompare();
   $("#freshNote").hidden = S.settings.split || S.settings.days <= 8;
   $("#freshNote").textContent = "Es una compra para "+S.settings.days+" días: congela las carnes en porciones el mismo día. Los platos con ensalada o aguacate van en la primera semana.";
-  const order = [...secOrder(), "otros", "segunda"];
+  const order = [...secOrder(), "otros", "segunda", "aseo"];
   const lg = $("#listGroups"); lg.innerHTML = "";
-  let stop = 0;
-  for(const g of order){ if(!groups[g]) continue;
-    const rows = groups[g].sort((a,b)=> (a.ing.basic-b.ing.basic) || a.ing.n.localeCompare(b.ing.n));
-    const pending = rows.filter(l=>l.counts && !S.checked[l.key]).length;
-    const title = g==="segunda" ? "Segunda compra (mitad de quincena): frutas y verduras" : g==="otros" ? "Otros" : `${++stop}. ${SEC[g].n}`;
-    const box = document.createElement("div");
-    box.innerHTML = `<div class="sec-title top-row"><span>${esc(title)}</span><span>${pending?pending+" por echar":"listo"}</span></div><div class="card">${rows.map(itemHTML).join("")}</div>`;
+  const present = order.filter(g=>groups[g]);
+  present.forEach((g,n)=>{
+    const rows = groups[g].sort((a,b)=> (!!a.ing.basic-!!b.ing.basic) || a.ing.n.localeCompare(b.ing.n));
+    const title = g==="aseo" ? "Aseo" : g==="segunda" ? "Segunda compra: frutas y verduras" : g==="otros" ? "Otros" : SEC[g].n;
+    const box = document.createElement("details"); box.className="card sec"; box.dataset.sec=g; box.open = !(S.closed||{})[g];
+    const arrows = sorting && SEC[g] ? `<span class="meal-actions"><button class="icon-btn" data-up="${g}" aria-label="Subir ${esc(title)}" ${n===0?"disabled":""}>↑</button><button class="icon-btn" data-down="${g}" aria-label="Bajar ${esc(title)}">↓</button></span>` : "";
+    box.innerHTML = `<summary><span class="sn">${esc(title)}</span><span class="cnt"></span>${arrows}</summary>${rows.map(l=>l.aseo?aseoRowHTML(l):itemHTML(l)).join("")}`;
+    box.addEventListener("toggle", ()=>{ S.closed = {...(S.closed||{}), [g]: !box.open}; save(); foldLabel(); });
     lg.appendChild(box);
-  }
+    countSection(box);
+  });
+  foldLabel();
   renderSecOrder();
 
   // Marcas
@@ -930,12 +1016,7 @@ function render(){
   renderIngredients();
 
   // Recetas
-  $("#recipeList").innerHTML = GROUPS.map(([g,gn,gd])=>{ const gOn = (S.settings.groups||{})[g] !== false; const rs = RECIPES.filter(r=>(r.g||"trad")===g);
-    return `<div class="card stack"><div class="top-row" style="align-items:center"><div><h2>${esc(gn)}</h2><p class="note">${esc(gd)} ${rs.length} recetas.</p></div>
-      <label class="switch"><input type="checkbox" data-group="${g}" ${gOn?"checked":""}><span class="sr">Usar ${esc(gn)}</span></label></div></div>` +
-    (gOn ? rs.map(r=>{ const on=!S.offRecipes.includes(r.id), ok=recipeOk(r,true);
-      return `<div class="card top-row" style="align-items:center"><button class="plain" data-recipe="${r.id}"><b>${esc(r.n)}</b><span class="small muted">${r.t.split("").map(k=>MEALS[k]).join(" · ")} · ≈ ${money(perPlate(r))} por plato${!toolsOk(r)?" · necesita "+r.tools.map(any=>any.map(x=>TOOL_N[x].toLowerCase()).join(" o ")).join(", "):ok?"":" · tiene algo que no comes o que esta tienda no vende"}</span></button>
-      <label class="switch"><input type="checkbox" data-rec="${r.id}" ${on?"checked":""}><span class="sr">En el menú: ${esc(r.n)}</span></label></div>`; }).join("") : ""); }).join("");
+  renderRecipes();
 
   // Ajustes
   { const st = S.settings;
@@ -952,6 +1033,106 @@ function render(){
   $("#sAllergy").innerHTML = allergyTiles(); $("#sKinds").innerHTML = kindTiles(); $("#sDislike").innerHTML = dislikeTiles();
   void KINDS.map(([k,l])=>`<label class="toggle"><input type="checkbox" data-kind="${k}" ${S.settings.noKinds.includes(k)?"checked":""}> ${l}</label>`).join("");
 }
+const FILTERS = [["todas","Todas",()=>true],["fav","❤️ Favoritas",r=>(S.favs||[]).includes(r.id)],["D","🌅 Desayuno",r=>r.t.includes("D")],["A","☀️ Almuerzo",r=>r.t.includes("A")],["C","🌙 Cena",r=>r.t.includes("C")],
+  ["rapido","⏱ Rápidas",r=>r.min<=20],["pollo","🍗 Pollo",r=>hasKind(r,"pollo")],["res","🥩 Res",r=>hasKind(r,"res")],["cerdo","🐖 Cerdo",r=>hasKind(r,"cerdo")],["pescado","🐟 Pescado",r=>hasKind(r,"pescado")],["veg","🥗 Sin carne",r=>r.i.every(([i])=>!ING[i].kind)]];
+const hasKind = (r,k) => r.i.some(([i])=>ING[i].kind===k);
+const plain = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let recFilter = "todas";
+function renderRecipes(){
+  const q = plain($("#recSearch").value.trim()), f = FILTERS.find(x=>x[0]===recFilter);
+  const list = RECIPES.filter(r=>f[2](r) && (!q || plain(r.n+" "+r.i.map(([i])=>ING[i].n).join(" ")).includes(q)))
+    .map(r=>({r, ok: recipeOk(r,true) && groupOn(r), off: S.offRecipes.includes(r.id)}))
+    .sort((a,b)=>(b.ok&&!b.off)-(a.ok&&!a.off) || a.r.n.localeCompare(b.r.n));
+  $("#recFilters").innerHTML = FILTERS.map(([id,n])=>`<button class="pick" data-filter="${id}" aria-pressed="${recFilter===id}">${n}</button>`).join("");
+  $("#recCount").textContent = list.length ? `${list.length} receta${list.length>1?"s":""}. Toca una para verla o ponerla en tu menú.` : recFilter==="fav" ? "Aún no tienes favoritas: abre una receta y toca el corazón." : "No encontré recetas con eso.";
+  $("#recipeList").innerHTML = list.map(({r,ok,off})=>`<button class="rcard ${ok&&!off?"":"dim"}" data-recipe="${r.id}">${(S.favs||[]).includes(r.id)?'<span class="fav-mark" aria-label="Favorita">♥</span>':""}${pic(r,"wide")}<b>${esc(r.n)}</b><span class="small muted num">⏱ ${r.min} min · ${money(perPlate(r))}${off?" · oculta":ok?"":" · no disponible"}</span></button>`).join("");
+  $("#groupList").innerHTML = GROUPS.map(([g,gn,gd])=>`<div class="row"><span><b>${esc(gn)}</b><br><span class="small muted">${esc(gd)}</span></span><label class="switch"><input type="checkbox" data-group="${g}" ${(S.settings.groups||{})[g]!==false?"checked":""}><span class="sr">Usar ${esc(gn)}</span></label></div>`).join("");
+}
+/* Elegir a mano el plato de un día: cada opción dice cuánto sube o baja el total. */
+function openChooser(i, all){
+  const s = S.plan[i], base = costOf(S.plan).total;
+  const tryWith = id => { const tp = S.plan.map(x=>({...x})); tp[i].r = id; return tp; };
+  const opts = candidates(s.m).filter(r=>r.id!==s.r && !depBroken(tryWith(r.id),i))
+    .map(r=>{ const tp = tryWith(r.id); return {r, sc: score(tp), diff: costOf(tp).total - base}; }).sort((a,b)=>a.sc-b.sc);
+  if(!opts.length){ toast("No hay otra receta para esta comida"); return; }
+  // las 8 primeras: variadas, no solo las más baratas
+  const shown = all ? opts : [...opts.slice(0,4), ...opts.slice(4).sort(()=>Math.random()-.5).slice(0,4)];
+  $("#sheetBody").innerHTML = `<h2>¿Qué se te antoja?</h2><p class="note">${MEALS[s.m]} · ${dayName(s.d)}</p>
+    <button class="btn primary" data-swap="${i}">🎲 Sorpréndeme</button>`
+    + shown.map(({r,diff})=>`<button class="choice" data-set="${i}|${r.id}">${pic(r)}<span><b>${esc(r.n)}</b><br><span class="small muted">⏱ ${r.min} min</span></span><span class="small num" style="font-weight:600;color:var(--${diff>0?"warn":"accent"})">${Math.abs(diff)<100?"igual":(diff>0?"+":"−")+money(Math.abs(diff))}</span></button>`).join("")
+    + (!all && opts.length>shown.length ? `<button class="btn" data-all="${i}">Ver las ${opts.length} opciones</button>` : "")
+    + `<button class="btn" id="closeSheet">Cerrar</button>`;
+  $("#sheet").hidden = false; $("#sheetBody").scrollTop = 0;
+}
+function setDish(i, id){ S.plan[i].r = id; S.plan[i].lock = false; repairDeps(); save(); render(); $("#sheet").hidden = true; toast("Listo, quedó en tu menú"); }
+
+let sorting = false;
+function countSection(box){
+  const all = [...box.querySelectorAll(".item:not(.off)")], left = all.filter(x=>!x.classList.contains("done")).length;
+  const c = box.querySelector(".cnt"); c.textContent = left ? left+" por echar" : "✓ listo"; c.classList.toggle("done", !left);
+}
+function foldLabel(){ $("#foldAll").textContent = document.querySelector("#listGroups details[open]") ? "Plegar todo" : "Desplegar todo"; }
+// Marcar en el carrito no vuelve a pintar la lista: así nada se mueve de su sitio.
+function markItem(input){
+  const k = input.dataset.check; S.checked[k] = input.checked; save();
+  const row = input.closest(".item"); row.classList.toggle("done", input.checked); countSection(row.closest("details"));
+  $("#cartTotal").textContent = money([...costOf(S.plan).lines, ...aseoLines()].filter(l=>l.counts && S.checked[l.key]).reduce((a,l)=>a+l.line,0));
+}
+// Para los botones que sí repintan: deja el producto tocado en el mismo punto de la pantalla.
+function keepPlace(el, paint){
+  const id = el.closest(".item")?.querySelector("input[data-check]")?.id, y = el.closest(".item")?.getBoundingClientRect().top;
+  paint();
+  const now = id && document.getElementById(id); if(now) window.scrollBy(0, now.closest(".item").getBoundingClientRect().top - y);
+}
+function moveSection(id, dir){
+  const o = secOrder(), shown = [...document.querySelectorAll("#listGroups details")].map(d=>d.dataset.sec);
+  const next = shown[shown.indexOf(id)+dir]; if(!next || !o.includes(next)) return;
+  const i = o.indexOf(id), j = o.indexOf(next); [o[i],o[j]] = [o[j],o[i]]; S.settings.secOrder = o; save(); render();
+}
+function openSecPicker(iid){
+  $("#sheetBody").innerHTML = `<h2>¿Dónde está en tu tienda?</h2><p class="note">${esc(ING[iid].n)}: toca la sección donde lo encuentras. Queda guardado.</p>`
+    + SECTIONS.map(x=>`<button class="choice" data-setsec="${iid}|${x.id}" aria-pressed="${secOf(iid)===x.id}"><span>${secOf(iid)===x.id?"✓":""}</span><span>${esc(x.n)}</span></button>`).join("")
+    + `<button class="btn" id="closeSheet">Cerrar</button>`;
+  $("#sheet").hidden = false; $("#sheetBody").scrollTop = 0;
+}
+
+// La foto del plato; si no hay, su dibujo.
+const pic = (r, cls="") => window.FOTOS[r.id]
+  ? `<img class="ph ${cls}" src="fotos/${window.FOTOS[r.id]}" alt="" width="400" height="300" loading="lazy" decoding="async">`
+  : `<span class="em-tile ${cls}" aria-hidden="true">${r.em}</span>`;
+function credit(r){ const c = window.CREDITOS[window.FOTOS[r.id]];
+  if(!c && window.FOTOS[r.id]) return `<p class="small muted" style="margin:0">Imagen generada con IA: es ilustrativa y tu plato puede verse distinto.</p>`;
+  return c ? `<p class="small muted" style="margin:0">Foto de referencia: ${esc(c.autor||"Wikimedia Commons")} · ${esc(c.lic)} · <a href="${esc(c.page)}" target="_blank" rel="noopener">ver original</a>. Tu plato puede verse distinto.</p>` : ""; }
+/* ---------- Aseo: opcional, no sale de las recetas ---------- */
+const ASEO = [
+  ["Ropa", [["detergente","Detergente",/^detergente (l[ií]quido|polvo|multiusos)(?!.*(baby|delicad))/i],["suavizante","Suavizante",/^suavizante/i],["jabonropa","Jabón en barra para ropa",/^jab[oó]n (en barra|de barra|de coco|veteado)/i],["quitamanchas","Quitamanchas",/^quitamanchas/i]]],
+  ["Pisos y casa", [["limpiapisos","Limpiador de pisos",/^limpiador (lavanda|floral|citronella|manzana|bicarbonat)/i],["blanqueador","Blanqueador (límpido)",/^blanqueador/i],["trapero","Repuesto de trapero",/^repuesto trapero/i],["escoba","Repuesto de escoba",/^repuesto escoba/i],["basura","Bolsas de basura",/^bolsa (basura|papelera|blanca|verde)/i]]],
+  ["Baño", [["higienico","Papel higiénico",/^papel hig/i],["desinfectante","Desinfectante de baño",/^desinfectante de ba/i],["tanque","Pastillas para el tanque",/^pastillas para tanque/i],["jabonmanos","Jabón líquido de manos",/^jab[oó]n (l[ií]q|espumoso)/i]]],
+  ["Cocina", [["lavaloza","Lavaloza",/lavaloza/i],["esponja","Esponjas",/^esponja (multiusos|malla|de brillo)/i],["desengrasante","Desengrasante",/^(desengrasante|espuma desengrasante)/i],["toallacocina","Toallas de cocina",/^toalla (de )?cocina/i],["servilletas","Servilletas",/^servilleta/i]]],
+  ["Cuidado personal", [["cremadental","Crema dental",/^crema (dental|de dientes)(?!.*kids)/i],["cepillo","Cepillo de dientes",/^cepillo (de )?dientes(?!.*kids)/i],["jaboncuerpo","Jabón de baño",/^jab[oó]n (tocador|natural|1\/4)/i],["shampoo","Champú",/^shampoo(?!.*seco)/i],["desodorante","Desodorante",/^(deo |desodorante)(?!.*pies)/i],["toallas","Toallas femeninas y tampones",/^(toalla femenina|toalla delgada|tamp[oó]n|protectores)/i]]],
+];
+const ASEO_BY = Object.fromEntries(ASEO.flatMap(([,l])=>l.map(([id,n,re])=>[id,{id,n,re}])));
+let ASEO_ITEMS = [];
+const aseoOpts = id => ASEO_ITEMS.filter(p=>p.avail && ASEO_BY[id].re.test(p.n)).sort((a,b)=>a.price-b.price);
+const aseoProduct = id => { const o = aseoOpts(id), pick = (S.aseoPick||{})[id]; return o.find(p=>p.id===pick) || o[0] || null; };
+function aseoLines(){
+  return Object.entries(S.aseo||{}).flatMap(([id,q])=>{ const p = ASEO_BY[id] && aseoProduct(id); if(!p) return [];
+    const price = priceOf(p); return [{aseo:true, key:"aseo-"+id, ing:{id, n:ASEO_BY[id].n}, p, packs:q, price, line:q*price, counts:true}]; });
+}
+const aseoTotal = () => aseoLines().reduce((a,l)=>a+l.line,0);
+function aseoRowHTML(l){
+  const done = !!S.checked[l.key], id = l.ing.id;
+  return `<div class="item ${done?"done":""}"><input type="checkbox" id="ck-${l.key}" data-check="${l.key}" ${done?"checked":""} aria-label="En el carrito: ${esc(l.p.n)}">
+    <div class="item-name"><div class="brand">${esc(l.ing.n)}</div><label for="ck-${l.key}"><b translate="no">${esc(l.p.n)}</b></label></div>
+    <div class="item-right"><b class="num">${money(l.line)}</b></div>
+    <div class="item-more"><span class="item-actions" style="align-items:center"><span class="stepper"><button class="round sm" data-aseoq="${id}|-1" aria-label="Uno menos">−</button><b class="num">${l.packs}</b><button class="round sm" data-aseoq="${id}|1" aria-label="Uno más">+</button></span></span>
+      <select class="search" data-aseopick="${id}" aria-label="Marca y tamaño de ${esc(l.ing.n)}" style="width:100%;min-height:40px">${aseoOpts(id).map(p=>`<option value="${p.id}" ${p.id===l.p.id?"selected":""}>${esc(p.n)} · ${money(p.price)}</option>`).join("")}</select></div></div>`;
+}
+function renderAseo(){
+  $("#aseoCard").hidden = !ASEO_ITEMS.length;
+  const lines = aseoLines(); $("#aseoSum").textContent = lines.length ? `${lines.length} · ${money(aseoTotal())}` : "Nada";
+  $("#aseoBody").innerHTML = ASEO.map(([g,l])=>`<div><div class="sec-title">${g}</div><div class="chips">${l.filter(([id])=>aseoOpts(id).length).map(([id,n])=>`<button class="pick" data-aseo="${id}" aria-pressed="${!!(S.aseo||{})[id]}">${esc(n)}</button>`).join("")}</div></div>`).join("");
+}
 function leftoverNote(i){
   const P = S.plan, r = R[P[i].r]; const out = [];
   const wd = d => dayDate(d).toLocaleDateString("es-CO",{weekday:"long"});
@@ -959,13 +1140,13 @@ function leftoverNote(i){
   const line = (c, t) => `<span class="small" style="color:var(--${c});display:block">${t}</span>`;
   // este plato usa sobras
   const src = sourceOf(P, i);
-  if(src === null) out.push(line("bad", r.after ? "Necesita frijoles hechos uno o dos días antes: cámbialo o suelta el candado." : "Necesita arroz cocido de uno o dos días antes: cámbialo o suelta el candado."));
+  if(src === null) out.push(line("bad", r.after ? "Necesita frijoles hechos el día anterior: cámbialo o suelta el candado." : "Necesita arroz cocido del día anterior: cámbialo o suelta el candado."));
   else if(src >= 0) out.push(line("accent", `Con ${r.uses} ${when(src)}.`));
   if(prepBroken(P, i)) out.push(line("bad", "Hay que dejarlo listo la noche anterior: no puede ir el primer día del mercado."));
   // otros platos usan lo que sobre de este
   const uses = P.map((s,k)=>k).filter(k=>k>i && sourceOf(P,k)===i);
   if(uses.length){ const ex = [...new Set(uses.map(k=>R[P[k].r].extra))].join(" y ");
-    out.push(line("warn", `Cocina porción extra de ${ex}: ${[...new Set(uses.map(k=>R[P[k].r].n.toLowerCase()+" "+(P[k].d===P[i].d?"esta noche":"el "+wd(P[k].d))))].join(", ")}.`)); }
+    out.push(line("warn", `Cocina porción extra de ${ex} y guárdala tapada en la nevera: ${[...new Set(uses.map(k=>R[P[k].r].n.toLowerCase()+" "+(P[k].d===P[i].d?"esta noche":"el "+wd(P[k].d))))].join(", ")}.`)); }
   // última comida del día: lo que hay que dejar listo para mañana
   const lastOfDay = !P[i+1] || P[i+1].d !== P[i].d;
   if(lastOfDay){ const tasks = P.filter(s=>s.d===P[i].d+1 && R[s.r] && R[s.r].prep).map(s=>`${R[s.r].prep} para ${MEALS[s.m].toLowerCase()==="desayuno"?"el desayuno":MEALS[s.m].toLowerCase()==="almuerzo"?"el almuerzo":"la cena"} de mañana`);
@@ -1070,7 +1251,7 @@ function itemHTML(l){
       ${notes.length?`<span class="small">${notes.join("<br>")}</span>`:""}
       <span class="item-actions">${l.ing.basic ? `<button class="link-btn" data-basic="${l.ing.id}">${S.buyBasic[l.ing.id]?"Ya no lo compro":"Me falta, comprarlo"}</button>`
                     : `<button class="link-btn" data-have="${k}">${have?"Lo necesito":"Ya lo tengo"}</button>`}
-        <button class="link-btn" data-brand="${l.ing.id}">${isAuto(cur)?"Otra marca":"Marca y tamaño"}</button></span>
+        <button class="link-btn" data-brand="${l.ing.id}">${isAuto(cur)?"Otra marca":"Marca y tamaño"}</button><button class="link-btn" data-where="${l.ing.id}">Está en otra sección</button></span>
     </div></div>`;
 }
 function renderIngredients(){
@@ -1122,7 +1303,7 @@ const WIZ = [
     ok: ()=> !!pendingStore, err:"Escoge un supermercado",
     body: ()=> STORES.map(st=>{ const c = CATALOGS[st.id];
       const info = c ? `Precios de su web, actualizados ${ago(c.updated)}` : "Precios aún no disponibles";
-      return `<button class="store-card" data-store="${st.id}" aria-pressed="${pendingStore===st.id}" ${c?"":"disabled"}><b translate="no">${esc(st.n)}</b><span class="small muted">${info}</span></button>`; }).join("") },
+      return `<button class="store-card" data-store="${st.id}" aria-pressed="${pendingStore===st.id}" ${c?"":"disabled"}><span class="em-tile" aria-hidden="true" style="background:${{d1:"#c4262e",euro:"#1d5fa8",jumbo:"#2f7d3a",carulla:"#4a6b2a"}[st.id]}">${st.n[0]}</span><b translate="no">${esc(st.n)}</b><span class="small muted">${info}</span></button>`; }).join("") },
   { t:"¿Para cuántos días y cuántas personas?", sub:"Puedes armar desde un día hasta un mes.",
     body: ()=> `<div class="card stack"><span class="lbl" style="font-weight:600">Días</span>
         <div class="chips">${[[1,"1 día"],[2,"2 días"],[3,"3 días"],[7,"Semana"],[15,"Quincena"],[30,"Mes"]].map(([n,l])=>`<button class="pick" data-wset="days" data-v="${n}" aria-pressed="${W().days===n}">${l}</button>`).join("")}</div>
@@ -1131,12 +1312,6 @@ const WIZ = [
         <div class="big-num"><button class="round" data-wstep="people" data-v="-1" aria-label="Una persona menos">−</button><b>${W().people}</b><button class="round" data-wstep="people" data-v="1" aria-label="Una persona más">+</button><span class="muted">${W().people===1?"persona":"personas"}</span></div></div>` },
   { t:"¿Qué comidas quieres planear?", sub:"Escoge una o varias.", ok: ()=> W().meals.D || W().meals.A || W().meals.C, err:"Escoge al menos una comida",
     body: ()=> `<div class="stack">${[["D","Desayuno","Arepa, calentado, huevos, avena…"],["A","Almuerzo","Frijoles, sancocho, sudados, arroz con pollo…"],["C","Cena","Algo más liviano o lo mismo del almuerzo"]].map(([k,n,d])=>`<button class="store-card" data-wmeal="${k}" aria-pressed="${!!W().meals[k]}"><b>${n}</b><span class="small muted">${d}</span></button>`).join("")}</div>` },
-  { t:"¿Tienes alguna alergia o dieta?", sub:"Lo que marques no sale en ninguna receta. Si no tienes ninguna, sigue.",
-    body: ()=> allergyTiles() + `<h2 style="margin-top:8px">No como esta carne</h2>` + kindTiles() },
-  { t:"¿Qué no te gusta?", sub:"Toca lo que no quieres en tu menú. Si es solo un sabor, como el cilantro, la receta se hace sin eso.",
-    body: ()=> dislikeTiles() },
-  { t:"¿Qué hay en tu cocina?", sub:"Toca lo que tienes. Las recetas que necesitan algo que no tienes no salen.",
-    body: ()=> `<div class="tools">${toolsHTML()}</div>` },
   { t:"¿Cuánto quieres gastar?", sub:"Si pones un límite, la app busca platos que quepan. Si no, déjalo vacío.",
     body: ()=> { const st = pendingStore ? STORE_N[pendingStore] : "—"; const al = ALLERGIES.filter(a=>(W().allergies||[]).includes(a.id)).map(a=>a.n);
       const tl = TOOLS.filter(t=>!t.fixed && hasTool(t.id)).map(t=>t.n);
@@ -1147,22 +1322,31 @@ const WIZ = [
         <div><span class="muted">Alergias y dieta</span><b>${al.length?esc(al.join(", ")):"Ninguna"}</b></div>
         <div><span class="muted">No te gusta</span><b>${S.excluded.length?S.excluded.length+" alimentos":"Nada"}</b></div>
         <div><span class="muted">Tu cocina</span><b>${tl.length?esc(tl.join(", ")):"Solo estufa"}</b></div></div>`; } },
+  { t:"¿Tienes alguna alergia o dieta?", sub:"Lo que marques no sale en ninguna receta. Si no tienes ninguna, sigue.",
+    body: ()=> allergyTiles() + `<h2 style="margin-top:8px">No como esta carne</h2>` + kindTiles() },
+  { t:"¿Qué no te gusta?", sub:"Toca lo que no quieres en tu menú. Si es solo un sabor, como el cilantro, la receta se hace sin eso.",
+    body: ()=> dislikeTiles() },
+  { t:"¿Qué hay en tu cocina?", sub:"Toca lo que tienes. Las recetas que necesitan algo que no tienes no salen.",
+    body: ()=> `<div class="tools">${toolsHTML()}</div>` },
 ];
 function openStart(onlyStore){
   wizOnlyStore = !!(onlyStore && S.started);   // ya respondiste todo: solo cambia la tienda
   pendingStore = S.started ? curStore() : null; wizStep = 0; renderStart(); showView("start");
 }
 function renderStart(){
-  const st = WIZ[wizStep], last = wizOnlyStore || wizStep === WIZ.length-1;
+  const st = WIZ[wizStep], last = wizOnlyStore || wizStep === WIZ.length-1, quick = !wizOnlyStore && wizStep === QUICK;
+  $("#wizMore").hidden = !quick;
   $("#t-start").textContent = st.t; $("#wizSub").textContent = st.sub || "";
-  $("#wizCount").textContent = wizOnlyStore ? "Tus preferencias se mantienen" : `Paso ${wizStep+1} de ${WIZ.length}`;
-  $("#wizBar").style.width = wizOnlyStore ? "100%" : ((wizStep+1)/WIZ.length*100)+"%";
+  $("#wizCount").textContent = wizOnlyStore ? "Tus preferencias se mantienen" : wizStep<=QUICK ? `Paso ${wizStep+1} de ${QUICK+1}` : `Opcional ${wizStep-QUICK} de ${WIZ.length-QUICK-1}`;
+  $("#wizBar").style.width = wizOnlyStore ? "100%" : (wizStep<=QUICK ? (wizStep+1)/(QUICK+1)*100 : (wizStep-QUICK)/(WIZ.length-QUICK-1)*100)+"%";
   $("#wizBack").style.visibility = wizStep===0 && !S.started ? "hidden" : "visible";
   $("#wizBack").textContent = wizStep===0 ? "Cancelar" : "Atrás";
   $("#wizBody").innerHTML = st.body();
-  $("#wizNext").textContent = last ? "Armar mi mercado en " + (pendingStore ? STORE_N[pendingStore] : "…") : "Siguiente";
+  $("#wizNext").textContent = last || quick ? "✨ Armar mi mercado en " + (pendingStore ? STORE_N[pendingStore] : "…") : "Siguiente";
   const ok = !st.ok || st.ok(); $("#wizNext").style.opacity = ok ? 1 : .5;
 }
+const QUICK = 3;   // con las 4 primeras preguntas ya se puede armar el menú
+$("#wizMore").addEventListener("click", ()=>{ readBudget(); save(); wizStep++; renderStart(); window.scrollTo(0,0); });
 function readBudget(){ const el = $("#wBudget"); if(!el) return; const b = parseMoney(el.value); W().noBudget = !b; W().budget = b || 9e9; }
 $("#wizBack").addEventListener("click", ()=>{
   if(wizStep === 0){ if(S.started){ showView("menu"); render(); } return; }
@@ -1171,7 +1355,7 @@ $("#wizBack").addEventListener("click", ()=>{
 $("#wizNext").addEventListener("click", ()=>{
   const st = WIZ[wizStep];
   if(st.ok && !st.ok()){ toast(st.err); return; }
-  if(!wizOnlyStore && wizStep < WIZ.length-1){ wizStep++; renderStart(); window.scrollTo(0,0); return; }
+  if(!wizOnlyStore && wizStep !== QUICK && wizStep < WIZ.length-1){ wizStep++; renderStart(); window.scrollTo(0,0); return; }
   readBudget(); W().store = pendingStore; S.started = true; S.checked = {}; save(); regenerate(false); showView("menu");
   toast(`Tu mercado en ${STORE_N[W().store]}: ${money(costOf(S.plan).total)} para ${W().days} ${W().days===1?"día":"días"}`);
 });
@@ -1191,20 +1375,26 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTi
 function showView(v){
   document.querySelectorAll(".view").forEach(x=>x.hidden = x.id!=="view-"+v);
   document.body.classList.toggle("starting", v==="start");
-  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.view===v));
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.view===(v==="products"?"list":v)));
   if(v==="settings") $("#backup").value = JSON.stringify(S);
   window.scrollTo(0,0);
 }
 document.querySelector(".tabs").addEventListener("click", e=>{ const b=e.target.closest("button[data-view]"); if(b) showView(b.dataset.view); });
 function openRecipe(id){
-  const r=R[id], ppl=S.settings.people;
-  $("#sheetBody").innerHTML = `<h2>${esc(r.n)}</h2><div class="small muted">Para ${ppl} ${ppl>1?"personas":"persona"} · ≈ ${money(perPlate(r)*ppl)} en ingredientes</div>
-    <ul>${r.i.map(([iid,q])=>S.excluded.includes(iid)?`<li class="muted"><s>${esc(ING[iid].n)}</s> (no te gusta: se omite)</li>`:`<li>${esc(ING[iid].n)}: ${fmtQty(q*ppl, ING[iid].unit)}</li>`).join("")}</ul>
-    ${(r.tools||[]).length?`<p class="small muted" style="margin:0">Necesita: ${r.tools.map(any=>any.map(x=>TOOL_N[x].toLowerCase()).join(" o ")).join(", ")}.</p>`:""}
+  const r=R[id], ppl=S.settings.people, fav=(S.favs||[]).includes(id), off=S.offRecipes.includes(id);
+  const slots = S.plan.map((s,i)=>[s,i]).filter(([s])=>r.t.includes(s.m) && !s.lock && s.r!==id);
+  const steps = window.PASOS[r.id] ? window.PASOS[r.id].split("|") : r.p.split(/(?<=\.)\s+/).filter(Boolean);
+  $("#sheetBody").innerHTML = `${window.FOTOS[id]?pic(r,"hero"):""}<div class="sheet-head">${window.FOTOS[id]?"":pic(r,"big")}<div><h2>${esc(r.n)}</h2><div class="small muted">⏱ ${r.min} min · ${ppl} ${ppl>1?"personas":"persona"} · ${money(perPlate(r)*ppl)}</div></div></div>
+    <div class="btn-row"><button class="pill" data-fav="${id}" aria-pressed="${fav}">${fav?"♥ Favorita":"♡ Me gusta"}</button><button class="pill" data-hide="${id}" aria-pressed="${off}">${off?"Volver a mostrarla":"No mostrarla más"}</button></div>
+    <h3>Necesitas</h3><ul>${r.i.map(([iid,q])=>S.excluded.includes(iid)?`<li class="muted"><s>${esc(ING[iid].n)}</s> (no te gusta: se omite)</li>`:`<li>${esc(ING[iid].n)}: ${fmtQty(q*ppl, ING[iid].unit)}</li>`).join("")}</ul>
+    ${(r.tools||[]).length?`<p class="small muted" style="margin:0">Aparatos: ${r.tools.map(any=>any.map(x=>TOOL_N[x].toLowerCase()).join(" o ")).join(", ")}.</p>`:""}
     ${r.tips?Object.entries(r.tips).filter(([k])=>k==="sinolla"?!hasTool("olla"):hasTool(k)).map(([,v])=>`<p class="notice" style="margin:0">${esc(v)}</p>`).join(""):""}
-    ${r.prep?`<p class="notice" style="margin:0">La noche anterior: ${esc(r.prep)}.</p>`:""}${r.uses?`<p class="notice" style="margin:0">Se hace con ${esc(r.uses)} que sobró de un plato de uno o dos días antes.</p>`:""}
-    <p style="margin:0">${esc(r.p)}</p><button class="btn" id="closeSheet">Cerrar</button>`;
-  $("#sheet").hidden=false; $("#closeSheet").focus();
+    ${r.prep?`<p class="notice" style="margin:0">La noche anterior: ${esc(r.prep)}.</p>`:""}${r.uses?`<p class="notice" style="margin:0">Se hace con ${esc(r.uses)} que sobró de ese mismo día o del día anterior, guardado en la nevera.</p>`:""}
+    <h3>Preparación</h3><ol>${steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
+    ${recipeOk(r,true)&&slots.length?`<div class="field"><label for="addSlot">Ponerla en mi menú</label><select id="addSlot"><option value="">Escoge el día…</option>${slots.map(([s,i])=>`<option value="${i}|${id}">${dayName(s.d)} · ${MEALS[s.m]}</option>`).join("")}</select></div>`:""}
+    ${credit(r)}
+    <button class="btn" id="closeSheet">Cerrar</button>`;
+  $("#sheet").hidden=false; $("#sheetBody").scrollTop = 0; $("#closeSheet").focus();
 }
 { let y0 = null; const sb = document.getElementById("sheetBody");
   sb.addEventListener("touchstart", e=>{ y0 = sb.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive:true});
@@ -1212,8 +1402,23 @@ function openRecipe(id){
 $("#sheet").addEventListener("click", e=>{ if(e.target.id==="sheet"||e.target.id==="closeSheet") $("#sheet").hidden=true; });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#sheet").hidden=true; });
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays],[data-tool],[data-store-go],[data-gotaste],[data-use-best],[data-showall],[data-sstep],[data-smeal],[data-srep]"); if(!t) return;
+  const t = e.target.closest("[data-swap],[data-lock],[data-recipe],[data-have],[data-basic],[data-brand],[data-move],[data-store],[data-days],[data-refit],[data-gostart],[data-wdays],[data-tool],[data-store-go],[data-gotaste],[data-use-best],[data-showall],[data-sstep],[data-smeal],[data-srep],[data-choose],[data-set],[data-all],[data-fav],[data-hide],[data-filter],[data-up],[data-down],[data-where],[data-setsec],[data-aseo],[data-aseoq]"); if(!t) return;
   const d = t.dataset;
+  if(d.up || d.down){ e.preventDefault(); moveSection(d.up||d.down, d.up?-1:1); return; }
+  if(d.where){ openSecPicker(d.where); return; }
+  if(d.setsec){ const [iid,sec] = d.setsec.split("|"); S.secMap = {...(S.secMap||{}), [iid]:sec}; save(); $("#sheet").hidden = true; const y = window.scrollY; render(); window.scrollTo(0,y); toast("Lo pasé a "+SEC[sec].n); return; }
+  if(d.aseo || d.aseoq){ const [id,dv] = (d.aseo || d.aseoq).split("|"), a = {...(S.aseo||{})};
+    if(d.aseo){ if(a[id]) delete a[id]; else a[id] = 1; } else { a[id] = Math.min(20,(a[id]||1) + +dv); if(a[id]<1) delete a[id]; }
+    const y = t.getBoundingClientRect().top, sel = d.aseo ? `[data-aseo="${id}"]` : `[data-aseoq="${id}|${dv}"]`;
+    S.aseo = a; save(); render(); const again = document.querySelector(sel); if(again) window.scrollBy(0, again.getBoundingClientRect().top - y); return; }
+  if(d.choose){ openChooser(+d.choose); return; }
+  if(d.all){ openChooser(+d.all, true); return; }
+  if(d.set){ const [i,id] = d.set.split("|"); setDish(+i, id); return; }
+  if(d.filter){ recFilter = d.filter; renderRecipes(); return; }
+  if(d.fav){ const f = S.favs||[]; S.favs = f.includes(d.fav) ? f.filter(x=>x!==d.fav) : [...f, d.fav]; save(); render(); openRecipe(d.fav); return; }
+  if(d.hide){ const off = !S.offRecipes.includes(d.hide); S.offRecipes = off ? [...S.offRecipes, d.hide] : S.offRecipes.filter(x=>x!==d.hide);
+    if(off && S.plan.some(s=>s.r===d.hide)){ S.plan.forEach(s=>{ if(s.r===d.hide) s.lock=false; }); save(); regenerate(true); } else { save(); render(); }
+    openRecipe(d.hide); return; }
   if(d.store){ pendingStore = d.store; renderStart(); return; }
   if(d.showall){ SHOWALL.add(d.showall); renderIngredients(); return; }
   if(d.sstep){ const k = d.sstep, lim = k==="days" ? [1,31] : [1,8]; S.settings[k] = Math.min(lim[1], Math.max(lim[0], S.settings[k] + (+d.v))); save();
@@ -1241,14 +1446,21 @@ document.addEventListener("click", e=>{
     else { const o = secOrder(), i = o.indexOf(d.move), j = i + (+d.dir); if(j>=0 && j<o.length){ [o[i],o[j]]=[o[j],o[i]]; S.settings.secOrder = o; } }
     save(); render(); return;
   }
-  if(d.swap) swapSlot(+d.swap);
+  if(d.swap){ swapSlot(+d.swap); $("#sheet").hidden = true; }
   else if(d.lock){ const s=S.plan[+d.lock]; s.lock=!s.lock; save(); render(); }
   else if(d.recipe) openRecipe(d.recipe);
-  else if(d.have){ S.have[d.have]=!S.have[d.have]; save(); render(); }
-  else if(d.basic){ S.buyBasic[d.basic]=!S.buyBasic[d.basic]; save(); render(); }
+  else if(d.have){ S.have[d.have]=!S.have[d.have]; save(); keepPlace(t, render); }
+  else if(d.basic){ S.buyBasic[d.basic]=!S.buyBasic[d.basic]; save(); keepPlace(t, render); }
   else if(d.brand){ showView("products"); $("#prodSearch").value = ING[d.brand].n; renderIngredients(); }
 });
 $("#prodSearch").addEventListener("input", renderIngredients);
+$("#recSearch").addEventListener("input", renderRecipes);
+$("#foldAll").addEventListener("click", ()=>{ const open = !document.querySelector("#listGroups details[open]"); S.closed = {...(S.closed||{})};
+  document.querySelectorAll("#listGroups details").forEach(d=>{ d.open=open; S.closed[d.dataset.sec]=!open; }); save(); foldLabel(); });
+$("#sortSecs").addEventListener("click", ()=>{ sorting = !sorting; $("#sortSecs").setAttribute("aria-pressed", sorting); $("#sortSecs").textContent = sorting ? "✓ Listo" : "↕ Ordenar secciones"; render(); });
+$("#goBrands").addEventListener("click", ()=>{ $("#prodSearch").value=""; renderIngredients(); showView("products"); });
+$("#backList").addEventListener("click", ()=>showView("list"));
+$("#sheetBody").addEventListener("change", e=>{ if(e.target.id==="addSlot" && e.target.value){ const [i,id] = e.target.value.split("|"); setDish(+i, id); } });
 // fichas de gustos en Ajustes: guardar y ajustar el menú al momento
 ["sAllergy","sKinds","sDislike"].forEach(id=>document.getElementById(id).addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b || !toggleTaste(b.dataset)) return; e.stopPropagation();
@@ -1257,11 +1469,11 @@ $("#prodSearch").addEventListener("input", renderIngredients);
   else { render(); toast(b.getAttribute("aria-pressed")==="true" ? "Listo" : "Guardado"); }
   window.scrollTo(0, y);
 }));
-$("#goOrder").addEventListener("click", ()=>{ showView("settings"); const g = $("#secOrderCard"); g.open = true; g.scrollIntoView({block:"start"}); window.scrollBy(0,-90); });
 document.addEventListener("change", e=>{
   const t=e.target, d=t.dataset, st=S.settings;
-  if(d.check){ S.checked[d.check]=t.checked; }
-  else if(d.m){ const [st,iid,f] = d.m.split("|"); S.manual = S.manual||{}; S.manual[st] = S.manual[st]||{}; const m = S.manual[st][iid] = S.manual[st][iid]||{};
+  if(d.check){ markItem(t); return; }
+  if(d.aseopick){ S.aseoPick = {...(S.aseoPick||{}), [d.aseopick]: t.value}; save(); const y = window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(d.m){ const [st,iid,f] = d.m.split("|"); S.manual = S.manual||{}; S.manual[st] = S.manual[st]||{}; const m = S.manual[st][iid] = S.manual[st][iid]||{};
     if(f==="brand") m.brand = t.value.trim(); else if(f==="size"){ const v=parseFloat(String(t.value).replace(",",".")); if(v>0) m.size=v; else delete m.size; } else { const v=parseMoney(t.value); if(v) m.price=v; else delete m.price; }
     m.date = new Date().toISOString(); toast("Precio de "+STORE_N[st]+" guardado"); }
   else if(d.mprice){ const [st,iid,size] = d.mprice.split("|"); const v=parseMoney(t.value); S.manual = S.manual||{}; S.manual[st] = S.manual[st]||{};
@@ -1285,10 +1497,10 @@ document.addEventListener("change", e=>{
 });
 $("#regen").addEventListener("click", ()=>{ regenerate(true); toast("Menú nuevo listo"); });
 $("#copyList").addEventListener("click", async ()=>{
-  const {lines,total} = costOf(S.plan);
-  const order = [...secOrder(), "otros", "segunda"]; const sec = l => l.second ? "segunda" : (SEC_OF[l.ing.id]||"otros");
+  const food = costOf(S.plan), lines = [...food.lines, ...aseoLines()], total = food.total + aseoTotal();
+  const order = [...secOrder(), "otros", "segunda", "aseo"]; const sec = l => l.aseo ? "aseo" : l.second ? "segunda" : secOf(l.ing.id);
   const txt = "Mercado " + STORE_N[curStore()] + "\n" + order.map(g=>{ const ls = lines.filter(l=>l.counts && sec(l)===g); if(!ls.length) return "";
-    return "\n" + (g==="segunda"?"Segunda compra (frutas y verduras)":g==="otros"?"Otros":SEC[g].n) + "\n" + ls.map(l=>`- ${l.packs} × ${l.p.n} (${money(l.line)})`).join("\n"); }).join("") + "\n\nTotal: "+money(total);
+    return "\n" + (g==="aseo"?"Aseo":g==="segunda"?"Segunda compra (frutas y verduras)":g==="otros"?"Otros":SEC[g].n) + "\n" + ls.map(l=>`- ${l.packs} × ${l.p.n} (${money(l.line)})`).join("\n"); }).join("") + "\n\nTotal: "+money(total);
   try { await navigator.clipboard.writeText(txt); toast("Lista copiada"); } catch(e){ showView("settings"); $("#backup").value=txt; $("#backup").select(); toast("Selecciona y copia el texto"); }
 });
 $("#copyBackup").addEventListener("click", async ()=>{ const ta=$("#backup"); ta.value=JSON.stringify(S);
@@ -1301,6 +1513,7 @@ $("#resetYes").addEventListener("click", ()=>{ try{localStorage.removeItem(KEY);
 
 /* ---------- Arranque: carga los precios de cada tienda ---------- */
 const getJSON = u => fetch(u, {cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); });
+getJSON("data/d1-aseo.json").then(d=>{ ASEO_ITEMS = d.items; if(CATALOG) render(); }).catch(()=>{});
 Promise.all([getJSON("data/d1.json"), import("./scripts/reglas.mjs?v=" + Date.now()).catch(()=>null),
   ...STORES.filter(x=>x.id!=="d1").map(x=>getJSON(`data/${x.id}.json`).catch(()=>null))]).then(([data, reglas, ...others])=>{
   CATALOG = data; CATALOGS.d1 = data;
@@ -1309,11 +1522,9 @@ Promise.all([getJSON("data/d1.json"), import("./scripts/reglas.mjs?v=" + Date.no
   // migración: antes las marcas elegidas eran solo de D1
   if(S.choice && !S.choice.d1 && !S.choice.carulla && Object.keys(S.choice).length) S.choice = {d1:S.choice};
   buildOptions();
-  const missing = INGREDIENTS.filter(i=>!opts(i.id,"d1").length).map(i=>i.n);
-  if(missing.length){ $("#loadError").hidden=false; $("#loadError").textContent = "D1 no tiene en la web ahora: "+missing.join(", ")+". Las recetas que los llevan quedan fuera del menú."; }
-  if((Date.now()-new Date(data.updated))/864e5 > 3){ $("#loadError").hidden=false; $("#loadError").textContent += " Los precios tienen más de 3 días."; }
+  if((Date.now()-new Date(data.updated))/864e5 > 3){ $("#loadError").hidden=false; $("#loadError").textContent = "Los precios de D1 tienen más de 3 días."; }
   if(!S.started){ render(); openStart(); return; }
-  if(!S.plan.length || S.plan.some(s=>s.r && (!R[s.r] || !recipeOk(R[s.r])))) regenerate(true); else render();
+  if(!S.plan.length || S.plan.some(s=>s.r && (!R[s.r] || !recipeOk(R[s.r])))) regenerate(true); else { if(repairDeps()) save(); render(); }
 }).catch(()=>{
   $("#loadError").hidden=false; $("#loadError").textContent = "No pude cargar los precios de D1 (data/d1.json). Abre la app desde su dirección web, no como archivo.";
 });
